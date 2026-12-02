@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Putzplan erstellen</title>
+    <link rel="stylesheet" href="putzplan.css">
+</head>
+
+<body>
+    <div class="page">
+        <div class="top">
+
+            <div>
+                <h1 id="heading">title</h1>
+                <p id="subtitle">subtitle</p>
+            </div>
+
+            <label class="t-control">Design
+                <select id="theme">
+                    <option value="system">Auto</option>
+                    <option value="light">Hell</option>
+                    <option value="dark">Dunkel</option>
+                </select>
+            </label>
+        </div>
+
+        <div id="editor">
+            <div class="card">
+                <form id="plan-form">
+
+                    <div class="settings">
+                        <label>Name des Plans <input id="title" maxlength="80" placeholder="Putzplan unserer WG"
+                                value="Putzplan"></label>
+                        <div class="smallscreen"></div>
+                        <label>Startdatum <input id="start" type="date" min="0001-01-01" max="9999-12-31" required></label>
+                        <label>Wechsel alle … Tage <input id="days" type="number" min="1" max="365" value="7" required></label>
+                    </div>
+
+                    <div class="grid">
+                        <label>Personen <small>Eine Person pro Zeile, die Reihenfolge bestimmt die Rotation.</small>
+                            <textarea id="people" required placeholder="Mia&#10;Lena&#10;Kim"></textarea>
+                        </label>
+                        <label>Aufgaben <small>Eine Aufgabe pro Zeile, die erste Aufgabe beginnt bei der ersten
+                                Person.</small>
+                            <textarea id="tasks" required
+                                placeholder="Bad putzen&#10;Küche wischen&#10;Müll rausbringen&#10;WG-Wäsche"></textarea>
+                        </label>
+                    </div>
+
+                    <div class="actions" style="margin-top: -0.4rem;">
+                        <button class="primary" type="submit">Plan erstellen</button>
+                    </div>
+
+                    <div id="result" hidden>
+                        <label>Teilbarer Planlink <input id="share-link" type="text" readonly></label>
+                        <div class="actions">
+                            <div style="flex:1"></div>
+                            <button id="copy-editor" type="button">Link kopieren</button>
+                            <a id="open-plan" class="button" target="_blank">Plan öffnen</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <form id="import-form">
+                    <h2>Vorhandenen Plan bearbeiten</h2>
+                    <div class="actions">
+                        <input id="import-link" type="text" required spellcheck="false" autocomplete="off"
+                            placeholder="https://...#p.abc123" class="link-input">
+                        <button type="submit" style="align-self:end">Plan laden</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <div class="plan-v" id="plan-v" hidden>
+            <div class="card">
+                <div id="period-nav" class="actions">
+                    <button id="period-back" type="button">← Zurück</button>
+                    <button id="period-today" type="button">Heute</button>
+                    <button id="period-forward" type="button">Weiter →</button>
+                </div>
+                <div id="plan" class="grid"></div>
+            </div>
+        </div>
+        <div class="card statusRap">
+            <p><br></p>
+            <p id="pStatus"></p>
+            <p>
+                <a href="https://github.com/aocalux/random-tools/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License, Copyright © 2026 - J. Prickartz</a>
+            </p>
+        </div>
+
+    </div>
+    <br>
+
+    <script src="putzplan.js" type="module"></script>
+</body>
+
+</html>
