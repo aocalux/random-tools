@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bruchlabor</title>
+    <link rel="stylesheet" href="bruchlabor.css">
+    <style>
+        main { display: none; } 
+        .needs-js { display: block; padding: 5%;} 
+    </style>
+</head>
+
+<body>
+    <div class="needs-js">
+        <h1>This application needs JavaScript</h1>
+        <p>
+            Please enable JavaScript to use this app! 
+        </p>
+    </div>
+
+    <main>
+
+        <header>
+            <div class="row header-title">
+                <h1>Bruchlabor</h1>
+
+                <label>Farbschema <select id="colorPalette">
+                        <option value="pink">Pink</option>
+                        <option value="violet">Lila</option>
+                        <option value="blue">Blau</option>
+                        <option value="green">Grün</option>
+                        <option value="red">Rot</option>
+                        <option value="yellow">Gelb</option>
+                        <option value="neutral">Neutral</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="row presenter-controls" role="group" aria-label="Beamer und Freigabe">
+                <button id="present" type="button">Beamer öffnen</button>
+                <button id="blankProjector" type="button" aria-pressed="false">Ausblenden</button>
+                <button id="freezeProjector" type="button" aria-pressed="false" disabled>Einfrieren</button>
+                <button id="closePresent" type="button" aria-label="Beamerfenster schließen" hidden>Schließen</button>
+                <button id="makeExploreUrl" type="button" aria-controls="exploreLinkPanel"
+                    aria-expanded="false">Selbstentdecken-Link</button>
+
+                <p id="presentStatus" role="status"></p>
+            </div>
+        </header>
+
+        <div id="exploreLinkPanel" class="row link-panel" hidden>
+            <label>Selbstentdecken-Link <input id="exploreUrl" type="url" readonly></label>
+            <button id="copyExploreUrl" type="button">Link kopieren</button>
+
+            <a class="link-button" id="openExploreUrl" target="_blank" rel="noopener">Öffnen</a>
+
+            <button id="hideExploreUrl" type="button">Ausblenden</button>
+            <p id="exploreLinkStatus" role="status"></p>
+        </div>
+
+        <details id="projectorTextFields">
+            <summary>Beamertexte</summary>
+
+            <div id="projectorTextEditor">
+                <label>Beamertitel <input id="beamTitle" type="text" maxlength="120"></label>
+                <label>Beamer unten links <input id="beamLeft" type="text" maxlength="120"></label>
+                <label>Beamer unten rechts <input id="beamRight" type="text" maxlength="120"></label>
+
+                <div id="projectorTextActions" class="row">
+                    <button id="saveProjectorTexts" type="button">Beamertexte in URL speichern</button>
+                    <button id="copyProjectorUrl" type="button">Beamer-Link kopieren</button>
+                </div>
+
+                <label id="projectorLinkField" hidden>Beamer-Link <input id="projectorUrl" type="url" readonly></label>
+                <p id="projectorLinkStatus" role="status"></p>
+            </div>
+        </details>
+
+        <nav aria-label="Bruchlabor" id="tabs"></nav>
+
+        <section class="panel teacher" aria-label="Aufgabe einstellen">
+            <label id="taskTypeField" hidden>Aufgabentyp <select id="taskType"></select></label>
+            <div class="controls">
+
+                <fieldset id="first">
+                    <legend id="firstLabel" class="a">Bruch A</legend><label>Zähler <input id="a" type="number" min="0"
+                            max="36" value="3"></label><label>Nenner <input id="b" type="number" min="1" max="12"
+                            value="4"></label>
+                </fieldset>
+
+                <label id="opField" hidden>Rechenart <select id="op">
+                        <option>+</option>
+                        <option>−</option>
+                        <option>×</option>
+                        <option value="÷">:</option>
+                    </select>
+                </label>
+
+                <fieldset id="second" hidden>
+                    <legend class="b">Bruch B</legend><label>Zähler <input id="c" type="number" min="0" max="36"
+                            value="1"></label><label>Nenner <input id="d" type="number" min="1" max="12"
+                            value="2"></label>
+                </fieldset>
+
+                <label id="methodField" hidden><span id="methodLabel"></span> <select id="method"></select></label>
+                <label id="extraField" hidden><span id="extraLabel"></span> 
+                    <input id="extra" type="number" min="1" max="48" value="12">
+                </label>
+            </div>
+
+            <div class="row settings">
+
+                <label>Beispiel <select id="examples" aria-label="Beispiel laden"></select></label>
+                <label>Anzeige <select id="displayMode">
+                        <option value="all">Brüche und Bilder</option>
+                        <option value="formula">Nur Brüche</option>
+                        <option value="picture">Nur Bilder</option>
+                    </select>
+                </label>
+                <button id="mixedView" type="button" aria-pressed="false">Gemischte Schreibweise</button>
+            </div>
+        </section>
+
+        <section id="testPlanner" aria-labelledby="testPlannerTitle" hidden>
+
+            <h2 id="testPlannerTitle">Test vorbereiten</h2>
+
+            <div id="testEditor">
+                <p>Aufgabe oben einstellen und zur Liste hinzufügen.</p>
+
+                <div class="row"><button id="addTask">Aktuelle Aufgabe hinzufügen</button><button id="startTest"
+                        class="primary">Test starten</button>
+                </div>
+
+                <label for="testList">Aufgabenfolge</label>
+                <select id="testList" size="4"></select>
+
+                <div class="row"><button id="loadTask">Zum Bearbeiten laden</button><button id="replaceTask">Änderungen
+                        übernehmen</button><button id="moveEarlier">Nach oben</button><button id="moveLater">Nach
+                        unten</button><button id="removeTask">Entfernen</button>
+                </div>
+
+                <div class="row"><button id="saveTestUrl">Test in URL speichern</button><button
+                        id="makeSelfTestUrl">Selbsttest-Link erstellen</button>
+                </div>
+
+                <div class="row link-panel" id="testLinkPanel" hidden>
+                    <label>Test-Link <input id="testUrl" type="url" readonly></label>
+                    <button id="copyTestUrl">Link kopieren</button>
+                    <a class="link-button" id="openTestUrl" target="_blank" rel="noopener">Öffnen</a>
+                </div>
+
+                <p id="testLinkStatus" role="status"></p>
+            </div>
+        </section>
+
+        <section id="testRun" aria-label="Testmodus" hidden>
+            <div class="row">
+                <button id="previousTask">Vorherige Aufgabe</button><button id="showTask"
+                    class="primary">Aufgabe
+                    zeigen</button><button id="revealTask">Lösung besprechen</button><button id="nextTask">Nächste
+                    Aufgabe</button><button id="finishSelfTest" class="primary" hidden>Auswertung
+                    ansehen</button><button id="stopTest">Test beenden</button>
+            </div>
+        </section>
+
+        <section id="selfResults" aria-labelledby="selfResultsTitle" hidden>
+            <h2 id="selfResultsTitle" tabindex="-1">Auswertung</h2>
+            <p id="selfResultCount"></p>
+            <p id="selfResultFeedback"></p>
+            <ol id="selfResultTasks"></ol>
+            <button id="reviewSelfTest">Aufgaben noch einmal ansehen</button>
+        </section>
+
+        <section id="stage" class="panel stage" aria-label="Tafelbild">
+            <div class="board-tools">
+                <h2 id="heading"></h2>
+                <div class="models" id="models" aria-label="Darstellung"></div>
+            </div>
+
+            <div class="sheet">
+                <p id="testCounter" tabindex="-1" hidden></p>
+                <p id="testPrompt" hidden></p>
+                <div class="formula" id="formula" aria-live="polite"></div>
+                <div id="visual"></div>
+                <p class="step-label" id="stepLabel" aria-live="polite"></p>
+            </div>
+
+            <form id="selfAnswerForm" class="row" hidden>
+                <label>Deine Antwort <input id="selfAnswer" type="text" autocomplete="off"></label>
+                <button type="submit">Prüfen</button>
+                <p id="answerStatus" role="status"></p>
+            </form>
+
+            <div class="row stage-actions"><button id="prev">Zurück</button><button id="next" class="primary">Nächster
+                    Schritt</button><button id="reset">Von vorn</button><span id="stepCount" class="step-count"
+                    aria-live="polite"></span></div>
+        </section>
+
+        <footer id="licenseFooter">
+            <a href="https://go.julia.sh/mit" target="_blank">MIT License, Copyright © 2026 Julia Prickartz</a>
+        </footer>
+    </main>
+
+    <script src="bruchlabor.js"></script>
+</body>
+
+</html>
