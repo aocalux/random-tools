@@ -1,0 +1,1 @@
+getByID("test").textContent = "hi";
