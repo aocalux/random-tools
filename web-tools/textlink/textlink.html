@@ -1,0 +1,970 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:,">
+    <title>Textlink</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #fff8fc;
+            --panel: #fff;
+            --ink: #262229;
+            --muted: #6d646d;
+            --line: #e9cddd;
+            --accent: #b81872;
+            --soft: #fbe7f2;
+            --error: #a22439;
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #1c141b;
+                --panel: #261a24;
+                --ink: #f2edf1;
+                --muted: #bcb2bb;
+                --line: #533447;
+                --accent: #ff91cd;
+                --soft: #392437;
+                --error: #ff9baa;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 1rem/1.6 system-ui, sans-serif;
+        }
+
+        main {
+            --writing-inset: clamp(.85rem, 2vw, 1.35rem);
+            width: min(68rem, calc(100% - clamp(1.5rem, 6vw, 6rem)));
+            margin: clamp(1.25rem, 4vw, 3rem) auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 4.5vw, 2.85rem);
+            line-height: 1.2;
+        }
+
+        .compose-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+
+        #open-info,
+        #language {
+            box-sizing: border-box;
+            height: 2.25rem;
+            margin: 0;
+            border: 1px solid var(--line);
+            border-radius: 0.35rem;
+            background: var(--panel);
+            color: var(--ink);
+            font: 500 0.875rem/1.2 system-ui, sans-serif;
+        }
+
+        #open-info {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 0.7rem;
+        }
+
+        #language {
+            padding: 0 0.45rem;
+        }
+
+        .subtitle {
+            margin: 0.3rem 0 0;
+            color: var(--muted);
+        }
+
+        #info-dialog {
+            width: min(38rem, calc(100% - 2rem));
+            max-height: calc(100% - 2rem);
+            padding: clamp(1rem, 3vw, 1.65rem);
+            border: 1px solid var(--line);
+            border-radius: 0.5rem;
+            background: var(--panel);
+            color: var(--ink);
+        }
+
+        #info-dialog::backdrop {
+            background: #160c154d;
+        }
+
+        #info-dialog h2 {
+            margin: 0 0 1rem;
+            font-size: 1.35rem;
+            line-height: 1.25;
+        }
+
+        #info-dialog section+section {
+            margin-top: 0.85rem;
+        }
+
+        #info-dialog h3 {
+            margin: 0 0 0.2rem;
+            font-size: .95rem;
+        }
+
+        #info-dialog p {
+            margin: 0;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.25rem;
+        }
+
+        label,
+        .label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 650;
+            margin-bottom: .35rem;
+        }
+
+        input,
+        button {
+            font: inherit;
+        }
+
+        input,
+        .editor-box {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 0.35rem;
+            background: var(--panel);
+            color: var(--ink);
+        }
+
+        input {
+            padding: 0.55rem .7rem;
+        }
+
+        .label,
+        .share {
+            margin-top: 1rem;
+        }
+
+        .metadata-row {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (max-width:36rem) {
+            .metadata-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.15rem;
+            padding: 0.2rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .toolbar button {
+            display: grid;
+            place-items: center;
+            width: 2.2rem;
+            height: 2.2rem;
+            padding: 0;
+            border-color: transparent;
+            background: transparent;
+        }
+
+        .toolbar button:hover {
+            border-color: var(--line);
+            background: var(--panel);
+            color: var(--accent);
+        }
+
+        .toolbar svg {
+            width: 1.15rem;
+            height: 1.15rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.65;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            border-radius: 0.35rem;
+            padding: 0.5rem 0.85rem;
+            color: var(--ink);
+            background: var(--panel);
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #editor {
+            min-height: clamp(18rem, 52vh, 44rem);
+            padding: var(--writing-inset);
+            border-radius: 0 0 0.35rem 0.35rem;
+        }
+
+        #editor:empty::before {
+            content: attr(data-placeholder);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .share-label {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.25rem 0.75rem;
+            align-items: baseline;
+        }
+
+        #link-length,
+        #url-length {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #copy {
+            min-width: 6.5rem;
+        }
+
+        .link-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0.5rem;
+        }
+
+        .link-row input {
+            font: 0.875rem ui-monospace, monospace;
+        }
+
+        .field-error {
+            color: var(--error);
+            margin: 0.35rem 0 0;
+            font-size: 0.875rem;
+        }
+
+        .field-error:empty {
+            display: none;
+        }
+
+        .reader {
+            padding-inline: calc(var(--writing-inset) + 1px);
+        }
+
+        .note {
+            margin: 1.75rem 0 0;
+            color: var(--muted);
+            font-size: 0.875rem;
+        }
+
+        .note p {
+            margin: 0.4rem 0;
+        }
+
+        .note a {
+            color: inherit;
+        }
+
+        .reader h1 {
+            color: var(--accent);
+        }
+
+        .reader header {
+            margin-bottom: 1.5rem;
+        }
+
+        .byline {
+            margin: 0.35rem 0 0;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .rich,
+        h1 {
+            overflow-wrap: anywhere;
+        }
+
+        .rich a {
+            color: var(--accent);
+        }
+
+        .rich blockquote {
+            margin-inline: 0;
+            padding-inline-start: 1rem;
+            border-inline-start: 3px solid var(--accent);
+        }
+
+        .rich pre {
+            white-space: pre-wrap;
+            padding: 0.7rem;
+            background: var(--soft);
+            border-radius: 0.5rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <main id="compose">
+        <header class="compose-header">
+            <div class="header-row">
+                <h1>Textlink</h1>
+                <div class="header-actions">
+                    <button id="open-info" type="button" aria-haspopup="dialog" data-text="infoButton"></button>
+                    <select id="language" aria-label="Sprache">
+                        <option value="de" lang="de">Deutsch</option>
+                        <option value="en" lang="en">English</option>
+                    </select>
+                </div>
+            </div>
+            <p class="subtitle" data-text="subtitle"></p>
+        </header>
+        <dialog id="info-dialog" aria-labelledby="info-title">
+            <h2 id="info-title" data-text="infoTitle"></h2>
+            <section>
+                <h3 data-text="infoUsageHeading"></h3>
+                <p data-text="infoUsage"></p>
+            </section>
+            <section>
+                <h3 data-text="infoStorageHeading"></h3>
+                <p data-text="infoStorage"></p>
+            </section>
+            <section>
+                <h3 data-text="infoSharingHeading"></h3>
+                <p data-text="infoSharing"></p>
+            </section>
+            <div class="dialog-actions">
+                <button id="close-info" type="button" data-text="infoClose" autofocus></button>
+            </div>
+        </dialog>
+        <form id="form">
+            <div class="metadata-row">
+                <div>
+                    <label for="title" data-text="title"></label>
+                    <input id="title" required>
+                </div>
+                <div>
+                    <label for="author" data-text="authorLabel"></label>
+                    <input id="author" type="text" placeholder="...">
+                </div>
+            </div>
+            <span class="label" id="text-label" data-text="text"></span>
+            <div class="editor-box">
+                <div class="toolbar" role="group" aria-label="Textformatierung">
+                    <button type="button" data-command="bold" data-label="bold" aria-label="Fett" title="Fett"><svg
+                            viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 3h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z" />
+                        </svg></button>
+                    <button type="button" data-command="italic" data-label="italic" aria-label="Kursiv"
+                        title="Kursiv"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M11 4h8M5 20h8M15 4l-6 16" />
+                        </svg></button>
+                    <button type="button" data-command="underline" data-label="underline" aria-label="Unterstrichen"
+                        title="Unterstrichen"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 4v7a6 6 0 0 0 12 0V4M5 21h14" />
+                        </svg></button>
+                    <button type="button" data-command="strikeThrough" data-label="strikeThrough"
+                        aria-label="Durchgestrichen" title="Durchgestrichen"><svg viewBox="0 0 24 24"
+                            aria-hidden="true">
+                            <path d="M17 6c-1-2-3-3-5-3-3 0-5 2-5 4 0 3 3 4 5 5s5 2 5 5-2 4-5 4c-3 0-5-1-6-3M3 12h18" />
+                        </svg></button>
+                    <button type="button" data-command="insertUnorderedList" data-label="insertUnorderedList"
+                        aria-label="Aufzählung" title="Aufzählung"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 5h.3M4 12h.3M4 19h.3M9 5h11M9 12h11M9 19h11" />
+                        </svg></button>
+                    <button type="button" data-command="insertOrderedList" data-label="insertOrderedList"
+                        aria-label="Nummerierte Liste" title="Nummerierte Liste"><svg viewBox="0 0 24 24"
+                            aria-hidden="true">
+                            <path d="M3 4l2-1v6M3 15c3-2 5 1 2 3l-2 2h4M10 6h10M10 12h10M10 19h10" />
+                        </svg></button>
+                    <button type="button" data-command="formatBlock" data-value="blockquote" data-label="blockquote"
+                        aria-label="Zitat" title="Zitat"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 13h5v5H4v-5c0-4 2-6 5-7m6 7h5v5h-5v-5c0-4 2-6 5-7" />
+                        </svg></button>
+                    <button type="button" data-command="formatBlock" data-value="pre" data-label="pre"
+                        aria-label="Codeblock" title="Codeblock"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18" />
+                        </svg></button>
+                    <button type="button" data-command="createLink" data-label="createLink" aria-label="Link einfügen"
+                        title="Link einfügen"><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10 8l3-3a4 4 0 0 1 6 6l-3 3m-2 2-3 3a4 4 0 0 1-6-6l3-3m1 5 6-6" />
+                        </svg></button>
+                    <button type="button" data-command="removeFormat" data-label="removeFormat"
+                        aria-label="Formatierung löschen" title="Formatierung löschen"><svg viewBox="0 0 24 24"
+                            aria-hidden="true">
+                            <path d="M4 5h14m-7 0-4 13m7-5 6 6m0-6-6 6M3 20h7" />
+                        </svg></button>
+                </div>
+                <div class="rich" id="editor" contenteditable="true" role="textbox" aria-multiline="true"
+                    aria-labelledby="text-label" aria-describedby="editor-error"></div>
+            </div>
+            <p class="field-error" id="editor-error" role="alert"></p>
+            <div class="share">
+                <div class="share-label">
+                    <label for="share-link" data-text="link"></label>
+                    <span><span id="link-length"></span><span id="url-length" hidden></span></span>
+                </div>
+                <div class="link-row">
+                    <input id="share-link" aria-describedby="link-length url-length copy-error" type="text"
+                        spellcheck="false" readonly placeholder="">
+                    <button id="copy" type="submit" disabled></button>
+                </div>
+                <p class="field-error" id="copy-error" role="alert"></p>
+            </div>
+        </form>
+        <footer class="note">
+            <p data-text="responsibility"></p>
+            <p><a href="https://go.julia.sh/mit" target="_blank" rel="noreferrer noopener">MIT License, Copyright © 2026 Julia Prickartz</a></p>
+        </footer>
+    </main>
+    <main id="reader" class="reader" hidden>
+        <article>
+            <header>
+                <h1 id="read-title"></h1>
+                <p id="read-author" class="byline" hidden></p>
+            </header>
+            <div id="read-text" class="rich"></div>
+        </article>
+        <footer id="reader-note" class="note" hidden>Dieser Text wurde von einer Person eingegeben, die dieses Tool
+            genutzt hat. Er stammt vom Ersteller des Links und nicht vom Betreiber dieser Website.</footer>
+    </main>
+    <script>
+        const getByID = (id) => document.getElementById(id);
+
+        const editor = getByID("editor");
+        const title = getByID("title");
+        const author = getByID("author");
+        const editorError = getByID("editor-error");
+        const copyError = getByID("copy-error");
+        const shareLink = getByID("share-link");
+        const copyButton = getByID("copy");
+        const linkLength = getByID("link-length");
+        const urlLength = getByID("url-length");
+
+        const strings = {
+            "de": {
+                "subtitle": "Formatiere einen Text und teile ihn als Link.",
+                "language": "Sprache",
+                "infoButton": "So funktioniert’s",
+                "infoUsageHeading": "Link erstellen",
+                "infoStorageHeading": "Wo der Text gespeichert ist",
+                "infoSharingHeading": "Link teilen und ändern",
+                "infoSharing": "Jede Person mit dem Link kann den Text lesen und den Link weitergeben. Wenn du im Editor etwas änderst, musst du den neuen Link kopieren und erneut teilen. Der alte Link enthält weiterhin die ursprüngliche Fassung.",
+                "infoTitle": "Wie funktioniert Textlink?",
+                "infoUsage": "Gib einen Titel und deinen Text ein. Du kannst den Text über die Werkzeugleiste formatieren und optional einen Namen im Autorfeld eintragen. Der Link wird beim Schreiben automatisch aktualisiert. Sobald du fertig bist, kopiere ihn und teile ihn mit anderen.",
+                "infoStorage": "Dein Browser packt Titel, Text, Formatierung, Sprache und den optionalen Autor direkt in den Teil der URL hinter #. Beim Öffnen lädt der Browser die HTML-Seite und liest den Inhalt aus dem Link. Die App lädt deinen Text auf keinen Server hoch und legt dort keine Kopie ab.",
+                "infoClose": "Schließen",
+                "title": "Titel",
+                "titlePlaceholder": "Titel eingeben",
+                "authorLabel": "Autor*in(optional)",
+                "authorByline": "Von {name}",
+                "text": "Text",
+                "toolbar": "Textformatierung",
+                "editorPlaceholder": "Hier schreiben …",
+                "link": "Link",
+                "linkPlaceholder": "https://...#abc123",
+                "copy": "Kopieren",
+                "copied": "Kopiert ✓",
+                "responsibility": "Du bist für die Inhalte verantwortlich, die du hier eingibst und per Link teilst.",
+                "readerNote": "Dieser Text wurde von einer Person eingegeben, die dieses Tool genutzt hat. Er stammt vom Ersteller des Links und nicht vom Betreiber dieser Website.",
+                "selectText": "Markiere zuerst den Text, den du verlinken möchtest.",
+                "enterAddress": "Linkadresse eingeben",
+                "invalidAddress": "Gib eine vollständige HTTP-, HTTPS- oder Mailto-Adresse ein.",
+                "tooLong": "Der Text überschreitet die Maximallänge",
+                "characters": "{count} / {max} Zeichen im Text",
+                "urlLength": "URL: {count} Zeichen",
+                "shorten": "Kürze den Text um mindestens {count} Zeichen.",
+                "copyFailed": "Kopieren fehlgeschlagen. Du kannst den markierten Link manuell kopieren.",
+                "invalidLink": "Dieser Textlink ist ungültig.",
+                "bold": "Fett",
+                "italic": "Kursiv",
+                "underline": "Unterstrichen",
+                "strikeThrough": "Durchgestrichen",
+                "insertUnorderedList": "Aufzählung",
+                "insertOrderedList": "Nummerierte Liste",
+                "blockquote": "Zitat",
+                "pre": "Codeblock",
+                "createLink": "Link einfügen",
+                "removeFormat": "Formatierung löschen"
+            },
+            "en": {
+                "subtitle": "Format a text and share it as a link.",
+                "language": "Language",
+                "infoButton": "How it works",
+                "infoUsageHeading": "Create a link",
+                "infoStorageHeading": "Where the text is stored",
+                "infoSharingHeading": "Share and edit your link",
+                "infoSharing": "Anyone with the link can read the text and pass the link on. If you edit the text, copy and share the new link. The old link still contains the original version.",
+                "infoTitle": "How does Textlink work?",
+                "infoUsage": "Enter a title and your text. Use the toolbar to format it and add a name in the author field if you like. The link updates automatically as you type. When you are done, copy it and share it with others.",
+                "infoStorage": "Your browser puts the title, text, formatting, language, and optional author in the part of the URL after #. When someone opens the link, their browser loads the HTML page and reads the content from the link. The app does not upload your text or store a copy on a server.",
+                "infoClose": "Close",
+                "title": "Title",
+                "titlePlaceholder": "Enter a title",
+                "authorLabel": "Author (optional)",
+                "authorByline": "By {name}",
+                "text": "Text",
+                "toolbar": "Text formatting",
+                "editorPlaceholder": "Write here …",
+                "link": "Link",
+                "linkPlaceholder": "https://...#abc123",
+                "copy": "Copy",
+                "copied": "Copied ✓",
+                "responsibility": "You are responsible for the content you enter and share through this tool.",
+                "readerNote": "This text was entered by the person who created the link. It does not come from the website operator.",
+                "selectText": "Select the text you want to link first.",
+                "enterAddress": "Enter the link address",
+                "invalidAddress": "Enter a complete HTTP, HTTPS, or mailto address.",
+                "tooLong": "The text exceeds the length limit",
+                "characters": "Text characters: {count} / {max}",
+                "urlLength": "URL: {count} characters",
+                "shorten": "Shorten the text by at least {count} characters.",
+                "copyFailed": "Copying failed. You can copy the selected link manually.",
+                "invalidLink": "This Textlink is invalid.",
+                "bold": "Bold",
+                "italic": "Italic",
+                "underline": "Underline",
+                "strikeThrough": "Strikethrough",
+                "insertUnorderedList": "Bulleted list",
+                "insertOrderedList": "Numbered list",
+                "blockquote": "Quote",
+                "pre": "Code block",
+                "createLink": "Insert link",
+                "removeFormat": "Clear formatting"
+            }
+        };
+
+        const maxTextLength = 5000;
+        const languageSelect = getByID("language");
+        const infoDialog = getByID("info-dialog");
+        const openInfo = getByID("open-info");
+        const closeInfo = getByID("close-info");
+
+        openInfo.addEventListener("click", () => infoDialog.showModal());
+        closeInfo.addEventListener("click", () => infoDialog.close());
+
+        let composeLanguage = /^de(?:-|$)/i.test(navigator.language) ? "de" : "en";
+        let messages = strings[composeLanguage];
+
+        // det page lang by editor lang 
+        function localizeComposer() {
+            messages = strings[composeLanguage];
+            document.documentElement.lang = composeLanguage;
+            languageSelect.value = composeLanguage;
+            languageSelect.setAttribute("aria-label", messages.language);
+
+            for (const element of getByID("compose").querySelectorAll("[data-text]")) {
+                element.textContent = messages[element.dataset.text];
+            }
+
+            for (const button of toolbar.querySelectorAll("[data-label]")) {
+                button.title = messages[button.dataset.label];
+                button.setAttribute("aria-label", button.title);
+            }
+
+            toolbar.setAttribute("aria-label", messages.toolbar);
+            title.placeholder = messages.titlePlaceholder;
+            editor.dataset.placeholder = messages.editorPlaceholder;
+            editorError.textContent = "";
+
+            updateLink();
+        }
+
+        languageSelect.addEventListener("change", () => {
+            composeLanguage = languageSelect.value;
+            localizeComposer();
+        });
+
+        let copyFeedbackTimer;
+        const allowedTags = new Set("a b blockquote br code del div em hr i li ol p pre s strong u ul".split(" "));
+        const discardedTags = new Set("script style iframe object embed template".split(" "));
+
+        function webLink(value) {
+            try {
+                const url = new URL(value);
+                return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
+            } catch {return null; }
+        } 
+
+        function cleanHTML(html) { // pars html / no embed
+            const template = document.createElement("template");
+            template.innerHTML = html;
+            const output = document.createElement("div");
+
+            function copy(node, parent) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    parent.append(document.createTextNode(node.data));
+                    return;
+                }
+
+                if (node.nodeType !== Node.ELEMENT_NODE || node.namespaceURI !== "http://www.w3.org/1999/xhtml") {
+                    return;
+                }
+
+                const tag = /^h[1-6]$/.test(node.localName) ? "p" : node.localName;
+                if (discardedTags.has(tag)) {
+                    return;
+                }
+
+                // mk clean html tags
+                if (allowedTags.has(tag)) {
+                    const element = document.createElement(tag);
+
+                    if (tag === "a") {
+                        const href = webLink(node.getAttribute("href"));
+                        if (href) {
+                            element.href = href;
+                            element.target = "_blank";
+                            element.rel = "noopener noreferrer";
+                        }
+                    }
+
+                    parent.append(element);
+                    parent = element;
+                }
+
+                for (const child of node.childNodes) copy(child, parent);
+            }
+
+            for (const child of template.content.childNodes) copy(child, output);
+
+            return output.innerHTML;
+        }
+
+        // usr selection for format
+        let selection;
+        document.addEventListener("selectionchange", () => {
+            const current = getSelection();
+
+            if (current.rangeCount && editor.contains(current.anchorNode) && editor.contains(current.focusNode)) {
+                selection = current.getRangeAt(0).cloneRange();
+            }
+        });
+
+        const toolbar = document.querySelector(".toolbar");
+
+        toolbar.addEventListener("mousedown", event => {
+            if (event.target.closest("button")) event.preventDefault();
+        });
+
+        toolbar.addEventListener("click", event => {
+            const button = event.target.closest("button[data-command]");
+
+            if (!button) {
+                return;
+            }
+
+            const { command } = button.dataset;
+            let value = button.dataset.value ?? null;
+
+            if (command === "createLink") {
+                if (!selection || selection.collapsed) {
+                    editorError.textContent = messages.selectText;
+                    return;
+                }
+
+                const input = prompt(messages.enterAddress, "https://");
+
+                if (input === null) {
+                    return;
+                }
+
+                value = webLink(input.trim());
+
+                if (!value) {
+                    editorError.textContent = messages.invalidAddress;
+                    return;
+                }
+            }
+
+            editor.focus();
+
+            if (selection && editor.contains(selection.commonAncestorContainer)) {
+                const current = getSelection();
+                current.removeAllRanges();
+                current.addRange(selection);
+            }
+
+            // format as html
+            document.execCommand("styleWithCSS", false, false);
+            document.execCommand(command, false, value);
+            editorError.textContent = "";
+
+            updateLink();
+        });
+
+        editor.addEventListener("paste", event => {
+            event.preventDefault();
+            const html = event.clipboardData.getData("text/html");
+
+            if (html) document.execCommand("insertHTML", false, cleanHTML(html));
+            else document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+        });
+
+        editor.addEventListener("drop", event => event.preventDefault());
+
+        function toBase64(bytes) {
+            let binary = "";
+            for (const byte of bytes) binary += String.fromCharCode(byte);
+            return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+        }
+
+        async function transformBytes(bytes, transform) {
+            const stream = new Blob([bytes]).stream().pipeThrough(transform);
+            return new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+
+        async function encode(data) {
+            const bytes = new TextEncoder().encode(JSON.stringify(data));
+
+            // ~ base64url no comp, . comp data.
+            const plain = "~" + toBase64(bytes);
+
+            if (typeof CompressionStream === "function" && typeof DecompressionStream === "function") {
+                try {
+                    const gzip = await transformBytes(bytes, new CompressionStream("gzip"));
+                    const compressed = "." + toBase64(gzip);
+                    if (compressed.length < plain.length) {
+                        return compressed;
+                    }
+                } catch { }
+            }
+
+            return plain;
+        }
+
+        async function decode(payload) {
+            const compressed = payload.startsWith(".");
+
+            if (!compressed && !payload.startsWith("~")) {
+                throw new Error("Unsupported link format");
+            }
+
+            const base64 = payload.slice(1);
+            const binary = atob(base64.replaceAll("-", "+").replaceAll("_", "/"));
+
+            let bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+
+            if (compressed) bytes = await transformBytes(bytes, new DecompressionStream("gzip"));
+
+            return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+        }
+
+        let linkRevision = 0;
+        async function updateLink() {
+            const revision = ++linkRevision;
+
+            // get text body len
+            const text = editor.innerText;
+            const locale = document.documentElement.lang;
+
+            const count = typeof Intl.Segmenter === "function"
+                ? Array.from(new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(text)).length
+                : Array.from(text).length;
+
+            linkLength.textContent = messages.characters
+                .replace("{count}", count.toLocaleString(locale))
+                .replace("{max}", maxTextLength.toLocaleString(locale));
+
+            shareLink.value = "";
+            urlLength.hidden = true;
+            shareLink.placeholder = messages.linkPlaceholder;
+            copyButton.disabled = true;
+            copyError.textContent = "";
+            clearTimeout(copyFeedbackTimer);
+            copyButton.textContent = messages.copy;
+
+            if (count > maxTextLength) {
+                shareLink.placeholder = messages.tooLong;
+                copyError.textContent = messages.shorten.replace("{count}", (count - maxTextLength).toLocaleString(locale));
+                return;
+            }
+
+            const heading = title.value.trim();
+            if (!heading || !text.trim()) {
+                return;
+            }
+
+            const url = new URL(location.href);
+            const data = [heading, cleanHTML(editor.innerHTML), composeLanguage];
+            const authorName = author.value.trim();
+
+            if (authorName) data.push(authorName);
+            url.hash = await encode(data);
+
+            if (revision !== linkRevision) {
+                return;
+            }
+
+            shareLink.value = url.href;
+            urlLength.textContent = " · " + messages.urlLength.replace("{count}", url.href.length.toLocaleString(locale));
+            urlLength.hidden = false;
+            copyButton.disabled = false;
+        }
+
+        title.addEventListener("input", updateLink);
+        author.addEventListener("input", updateLink);
+        editor.addEventListener("input", () => {
+            editorError.textContent = "";
+            updateLink();
+        });
+
+        shareLink.addEventListener("focus", () => shareLink.select());
+
+        function showCopyFeedback(link) {
+            if (shareLink.value !== link) {
+                return;
+            }
+
+            clearTimeout(copyFeedbackTimer);
+            copyButton.textContent = messages.copied;
+            copyFeedbackTimer = setTimeout(() => {
+                copyButton.textContent = messages.copy;
+            }, 2000);
+        }
+
+        getByID("form").addEventListener("submit", async event => {
+            event.preventDefault();
+            const link = shareLink.value;
+
+            if (!link || copyButton.disabled) {
+                return;
+            }
+
+            copyError.textContent = "";
+
+            try {
+                await navigator.clipboard.writeText(link);
+                showCopyFeedback(link);
+                return;
+            } catch {
+                if (shareLink.value !== link) {
+                    return;
+                }
+                // handle bocked clipbord access
+                shareLink.focus();
+                shareLink.select();
+                try {
+                    if (document.execCommand("copy")) {
+                        copyButton.focus();
+                        showCopyFeedback(link);
+                        return;
+                    }
+                } catch { }
+                copyError.textContent = messages.copyFailed;
+            }
+        });
+
+        async function render() { // text fragment in url?
+            const hash = location.hash;
+            const isReader = hash.length > 1;
+
+            getByID("compose").hidden = isReader;
+            getByID("reader").hidden = !isReader;
+
+            if (isReader && infoDialog.open) {
+                infoDialog.close();
+            }
+
+            if (!isReader) {
+                document.title = "Textlink";
+                localizeComposer();
+                return;
+            }
+
+            let readerLanguage = composeLanguage;
+            let heading = strings[readerLanguage].invalidLink;
+            let html = "";
+            let authorName = "";
+            let valid = false;
+
+            try {
+                const data = await decode(hash.slice(1));
+                if (Array.isArray(data) && data.length >= 2 && data.length <= 4
+                    && data.every(value => typeof value === "string") && data[0].trim()) {
+                    html = cleanHTML(data[1]);
+                    heading = data[0];
+                    readerLanguage = data[2] === "en" ? "en" : "de";
+                    authorName = data[3]?.trim() ?? "";
+                    valid = true;
+                }
+            } catch { }
+
+            if (location.hash !== hash) {
+                return;
+            }
+
+            document.documentElement.lang = readerLanguage;
+            getByID("reader-note").textContent = strings[readerLanguage].readerNote;
+            getByID("reader-note").hidden = !valid;
+            getByID("read-title").textContent = heading;
+            const byline = getByID("read-author");
+            byline.hidden = !authorName;
+
+            byline.textContent = authorName
+                ? strings[readerLanguage].authorByline.replace("{name}", () => authorName)
+                : "";
+
+            getByID("read-text").innerHTML = html;
+            document.title = heading;
+        }
+
+        window.addEventListener("hashchange", render);
+
+        render();
+    </script>
+</body>
+
+</html>
