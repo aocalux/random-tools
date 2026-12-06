@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Digitales Geobrett mit 25 Nägeln für den Geometrieunterricht.">
+    <title>Geobrett</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --hintergrund: #faf8fa;
+            --flaeche: #fff;
+            --text: #28232a;
+            --leise: #665c67;
+            --rand: #ded5df;
+            --akzent: #a42a6c;
+            --brett: #f0dfc8;
+            --brettrand: #c9ab85;
+            --raster: #795b3638;
+            --nagel: #4b3b37;
+            --ring: #fff6eb;
+            --pink: #ad2469;
+            --blau: #1658a3;
+            --gruen: #28643a;
+            --violett: #6f38a4;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --hintergrund: #1b181e;
+                --flaeche: #242027;
+                --text: #f5edf6;
+                --leise: #c2b5c3;
+                --rand: #504552;
+                --akzent: #ff91cb;
+                --brett: #392e29;
+                --brettrand: #675044;
+                --raster: #e4c4a433;
+                --nagel: #e6d3c3;
+                --ring: #392e29;
+                --pink: #ff90cb;
+                --blau: #8cc4ff;
+                --gruen: #9cdda0;
+                --violett: #d7adff;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: clamp(18px, 4vw, 36px);
+            background: var(--hintergrund);
+            color: var(--text);
+            font: 1rem/1.5 system-ui, sans-serif;
+            scrollbar-gutter: stable;
+        }
+
+        main {
+            max-width: 860px;
+            margin: auto;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--akzent);
+            font-size: clamp(2rem, 5vw, 2.7rem);
+        }
+
+        h2 {
+            margin: 0 0 .65rem;
+            font-size: 1.15rem;
+        }
+
+        p {
+            margin: .25rem 0 1rem;
+        }
+
+        header {
+            margin-bottom: 1rem;
+        }
+
+        #hinweis,
+        footer {
+            color: var(--leise);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 260px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        #brett {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 1px solid var(--brettrand);
+            background: var(--brett);
+            user-select: none;
+        }
+
+        #raster {
+            position: absolute;
+            inset: 10%;
+            background-image: linear-gradient(to right, var(--raster) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--raster) 1px, transparent 1px);
+            background-size: 25% 25%;
+            box-shadow: inset -1px -1px var(--raster);
+        }
+
+        svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        polyline,
+        polygon {
+            stroke-width: 1.25;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        polygon {
+            fill-opacity: .12;
+        }
+
+        .entwurf {
+            stroke-dasharray: 2 1.4;
+        }
+
+        .ausgewaehlt {
+            stroke-width: 1.8;
+        }
+
+        button,
+        select {
+            font: inherit;
+            color: inherit;
+            min-height: 2.5rem;
+            border: 1px solid var(--rand);
+            border-radius: 7px;
+            background: var(--flaeche);
+            padding: .35rem .65rem;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .46;
+            cursor: default;
+        }
+
+        button[aria-pressed="true"],
+        #fertig:not(:disabled) {
+            border-color: var(--akzent);
+            color: var(--akzent);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--akzent);
+            outline-offset: 3px;
+        }
+
+        button.nagel {
+            position: absolute;
+            display: grid;
+            place-items: center;
+            transform: translate(-50%, -50%);
+            width: 16%;
+            height: 16%;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            touch-action: none;
+        }
+
+        .nagel::after {
+            content: "";
+            width: clamp(7px, 2vw, 11px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: var(--nagel);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        .nagel.belegt::after {
+            box-shadow: 0 0 0 2px var(--ring), 0 0 0 4px var(--gummifarbe);
+        }
+
+        .nagel.start::after {
+            background: var(--gummifarbe);
+        }
+
+        .nagel.ziel::after {
+            box-shadow: 0 0 0 2px var(--ring), 0 0 0 5px var(--akzent);
+        }
+
+        .side {
+            padding: .9rem;
+            border: 1px solid var(--rand);
+            border-radius: 10px;
+            background: var(--flaeche);
+        }
+
+        .zeile {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .45rem;
+            margin-bottom: .65rem;
+        }
+
+        #gummis {
+            display: grid;
+            gap: .4rem;
+            margin-bottom: .75rem;
+        }
+
+        #gummis:empty {
+            display: none;
+        }
+
+        #gummis button {
+            text-align: left;
+        }
+
+        .farbpunkt {
+            display: inline-block;
+            width: .75em;
+            height: .75em;
+            margin-right: .55em;
+            border-radius: 50%;
+        }
+
+        #hinweis {
+            font-size: .9rem;
+            margin-bottom: 0;
+        }
+
+        #status {
+            font-size: .9rem;
+            margin: .65rem 0 0;
+        }
+
+        #licenseFooter {
+            margin-top: 1.4rem;
+            font-size: .85rem;
+        }
+
+        #licenseFooter a {
+            color: inherit;
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>Geobrett</h1>
+        </header>
+
+        <div class="layout">
+            <div id="brett" role="group" aria-label="Geobrett mit fünf Reihen und fünf Spalten">
+                <div id="raster" aria-hidden="true"></div>
+                <svg id="linien" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            </div>
+
+            <div class="side">
+                <h2 id="gummi-titel">Gummis</h2>
+                <div class="zeile">
+                    <label for="farbe">Farbe</label>
+                    <select id="farbe">
+                        <option value="pink">Pink</option>
+                        <option value="blau">Blau</option>
+                        <option value="gruen">Grün</option>
+                        <option value="violett">Violett</option>
+                    </select>
+                </div>
+                <div class="zeile">
+                    <button id="neu" type="button">Neuer Gummi</button>
+                    <button id="fertig" type="button">Fertig</button>
+                    <button id="zurueck" type="button">Rückgängig</button>
+                    <button id="entfernen" type="button">Entfernen</button>
+                </div>
+                <div id="gummis" role="group" aria-label="Gespannte Gummis"></div>
+                <div class="zeile">
+                    <button id="kopieren" type="button">Link kopieren</button>
+                </div>
+                <p id="hinweis"></p>
+                <p id="status" role="status" hidden></p>
+            </div>
+        </div>
+
+        <div id="licenseFooter">
+            <a href="https://go.julia.sh/mit" target="_blank">
+                MIT License, Copyright © 2026 Julia Prickartz</a>
+        </div>
+    </main>
+
+    <script defer>
+        const element = id => document.getElementById(id);
+        const brett = element("brett");
+        const linien = element("linien");
+        const farbauswahl = element("farbe");
+        const farben = Array.from(farbauswahl.options, option => option.value);
+        const svgNS = "http://www.w3.org/2000/svg";
+        const groesse = 5;
+        const anzahlNaegel = groesse * groesse;
+        const naegel = [];
+        const verlauf = [];
+
+        let gummis = [];
+        let auswahl = null;
+        let entwurf = [];
+        let verschieben = null;
+        let ziehen = null;
+
+        function position(nagel) {
+            const spalte = nagel % groesse;
+            const reihe = Math.floor(nagel / groesse);
+
+            return [10 + 20 * spalte, 10 + 20 * reihe];
+        }
+
+        for (let nagel = 0; nagel < anzahlNaegel; nagel++) {
+            const [x, y] = position(nagel);
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "nagel";
+            button.style.left = x + "%";
+            button.style.top = y + "%";
+
+            button.setAttribute("aria-label", `Nagel, Reihe ${Math.floor(nagel / groesse) + 1}, Spalte ${nagel % groesse + 1}`);
+            button.addEventListener("click", () => nagelWaehlen(nagel));
+            button.addEventListener("pointerdown", event => ziehenStarten(event, nagel));
+
+            brett.append(button);
+            naegel.push(button);
+        }
+
+        function farbwert(farbe) {
+            return `var(--${farbe})`;
+        }
+
+        function zeichneGummi(punkte, farbe, klasse) {
+            if (punkte.length < 2) return;
+
+            const figur = document.createElementNS(svgNS, punkte.length > 2 ? "polygon" : "polyline");
+
+            figur.setAttribute("points", punkte.map(nagel => position(nagel).join(",")).join(" "));
+            figur.setAttribute("stroke", farbwert(farbe));
+            figur.setAttribute("fill", punkte.length > 2 ? farbwert(farbe) : "none");
+            figur.setAttribute("class", klasse);
+
+            linien.append(figur);
+        }
+
+        function zeichneBrett() {
+            linien.replaceChildren();
+
+            gummis.forEach((gummi, index) => {
+                if (index !== auswahl) zeichneGummi(gummi.punkte, gummi.farbe, "");
+            });
+
+            const aktiv = gummis[auswahl];
+            const punkte = aktiv ? [...aktiv.punkte] : entwurf;
+            const farbe = aktiv ? aktiv.farbe : farbauswahl.value;
+
+            if (ziehen && ziehen.ziel !== null) punkte[ziehen.ecke] = ziehen.ziel;
+            zeichneGummi(punkte, farbe, aktiv ? "ausgewaehlt" : "entwurf");
+
+            naegel.forEach((button, nagel) => {
+                button.style.setProperty("--gummifarbe", farbwert(farbe));
+                button.classList.toggle("belegt", punkte.includes(nagel));
+                button.classList.toggle("start", !aktiv && entwurf[0] === nagel);
+                button.classList.toggle("ziel", aktiv?.punkte[verschieben] === nagel || ziehen?.ziel === nagel);
+                button.setAttribute("aria-pressed", String(punkte.includes(nagel)));
+            });
+        }
+
+        function anzeigen() {
+            ziehen = null;
+            zeichneBrett();
+
+            const liste = element("gummis");
+            const fokus = document.activeElement?.dataset.gummi;
+
+            liste.replaceChildren();
+
+            gummis.forEach((gummi, index) => {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.dataset.gummi = index;
+                button.setAttribute("aria-pressed", String(index === auswahl));
+
+                const punkt = document.createElement("span");
+
+                punkt.className = "farbpunkt";
+                punkt.style.background = farbwert(gummi.farbe);
+                punkt.setAttribute("aria-hidden", "true");
+
+                const farbname = farbauswahl.options[farben.indexOf(gummi.farbe)].text;
+
+                button.append(punkt, `Gummi ${index + 1} · ${farbname}`);
+
+                button.addEventListener("click", () => {
+                    entwurf = [];
+                    verschieben = null;
+                    auswahl = index;
+                    farbauswahl.value = gummi.farbe;
+                    anzeigen();
+                });
+
+                liste.append(button);
+            });
+
+            if (fokus !== undefined) (liste.children[Number(fokus)] || element("neu")).focus();
+
+            element("fertig").disabled = entwurf.length < 2;
+            element("entfernen").disabled = auswahl === null && entwurf.length === 0;
+            element("zurueck").disabled = verlauf.length === 0 && entwurf.length === 0;
+            element("hinweis").textContent = auswahl === null
+                ? "Wähle mindestens zwei Nägel der Reihe nach. Klicke auf „Fertig“ oder noch einmal auf den ersten Nagel."
+                : "Ziehe den Gummi von einem markierten Nagel zu einem anderen. Du kannst die beiden Nägel auch nacheinander anklicken.";
+        }
+
+        function nagelWaehlen(nagel) {
+            if (auswahl !== null) {
+                const ecke = gummis[auswahl].punkte.indexOf(nagel);
+
+                if (ecke !== -1) {
+                    verschieben = verschieben === ecke ? null : ecke;
+                    anzeigen();
+                } else if (verschieben !== null) {
+                    eckeUmlegen(verschieben, nagel);
+                }
+
+                return;
+            }
+
+            if (entwurf[0] === nagel && entwurf.length >= 2) {
+                fertigstellen();
+                return;
+            }
+
+            if (!entwurf.includes(nagel)) entwurf.push(nagel);
+            anzeigen();
+        }
+
+        function fertigstellen() {
+            if (entwurf.length < 2) return;
+
+            merken();
+
+            gummis.push({ farbe: farbauswahl.value, punkte: entwurf });
+            auswahl = gummis.length - 1;
+            entwurf = [];
+
+            speichern();
+        }
+
+        function eckeUmlegen(ecke, ziel) {
+
+            const punkte = gummis[auswahl].punkte;
+            if (punkte.includes(ziel)) return;
+
+            merken();
+
+            punkte[ecke] = ziel;
+            verschieben = null;
+
+            speichern();
+        }
+
+        function ziehenStarten(event, nagel) {
+            if (!event.isPrimary || event.button !== 0 || auswahl === null) return;
+
+            const ecke = gummis[auswahl].punkte.indexOf(nagel);
+            if (ecke === -1) return;
+
+            ziehen = { id: event.pointerId, ecke, ziel: null, x: event.clientX, y: event.clientY, bewegt: false };
+            event.currentTarget.setPointerCapture(event.pointerId);
+        }
+
+        function ziehZiel(event) {
+            const getroffen = document.elementFromPoint(event.clientX, event.clientY);
+            const nagel = naegel.indexOf(getroffen);
+
+            return nagel >= 0 && !gummis[auswahl].punkte.includes(nagel) ? nagel : null;
+        }
+
+        brett.addEventListener("pointermove", event => {
+            if (ziehen?.id !== event.pointerId) return;
+            ziehen.bewegt ||= Math.hypot(event.clientX - ziehen.x, event.clientY - ziehen.y) > 5;
+
+            if (!ziehen.bewegt) return;
+            ziehen.ziel = ziehZiel(event);
+
+            zeichneBrett();
+        });
+
+        brett.addEventListener("pointerup", event => {
+            if (ziehen?.id !== event.pointerId) return;
+
+            const { ecke, bewegt } = ziehen;
+            const ziel = bewegt ? ziehZiel(event) : null;
+
+            ziehen = null;
+
+            if (!bewegt) return;
+
+            function klickNachZiehen(klick) {
+                klick.stopPropagation();
+            }
+
+            brett.addEventListener("click", klickNachZiehen, { capture: true, once: true });
+
+            setTimeout(() => brett.removeEventListener("click", klickNachZiehen, true), 0);
+
+            if (ziel !== null) eckeUmlegen(ecke, ziel);
+            else zeichneBrett();
+        });
+
+        brett.addEventListener("pointercancel", () => {
+            ziehen = null;
+            zeichneBrett();
+        });
+
+        function melden(text) {
+            const status = element("status");
+
+            status.hidden = !text;
+            status.textContent = text;
+        }
+
+        function merken() {
+            verlauf.push(gummis.map(({ farbe, punkte }) => ({ farbe, punkte: [...punkte] })));
+
+            if (verlauf.length > 50) verlauf.shift();
+        }
+
+        function brettLink(mitAnsicht = false) {
+            const daten = gummis.map(gummi => [farben.indexOf(gummi.farbe), ...gummi.punkte].join(".")).join("~");
+            const link = new URL(location.href);
+
+            link.hash = daten ? "brett=" + daten : "";
+
+            if (mitAnsicht) {
+                const ansicht = [farben.indexOf(farbauswahl.value), auswahl ?? -1, verschieben ?? -1, ...entwurf];
+                link.hash = "brett=" + daten + "&ansicht=" + ansicht.join(".");
+            }
+
+            return link.href;
+        }
+
+        function speichern() {
+            history.replaceState(null, "", brettLink());
+
+            melden("");
+            anzeigen();
+        }
+
+        function ansichtLaden(daten) {
+            if (!/^[0-3]\.-?\d+\.-?\d+(\.\d+){0,25}$/.test(daten)) return;
+
+            const [farbe, auswahlIndex, ecke, ...entwurfsNaegel] = daten.split(".").map(Number);
+            farbauswahl.value = farben[farbe];
+
+            if (gummis[auswahlIndex]) {
+                auswahl = auswahlIndex;
+                farbauswahl.value = gummis[auswahl].farbe;
+
+                if (gummis[auswahl].punkte[ecke] !== undefined) verschieben = ecke;
+            } else if (entwurfsNaegel.every(nagel => nagel < anzahlNaegel)
+                && new Set(entwurfsNaegel).size === entwurfsNaegel.length) {
+                entwurf = entwurfsNaegel;
+            }
+        }
+
+        function laden() {
+            gummis = [];
+            auswahl = null;
+            verschieben = null;
+            entwurf = [];
+            verlauf.length = 0;
+
+            melden("");
+
+            if (location.hash.startsWith("#brett=")) {
+                const [daten, ansicht = ""] = location.hash.slice(7).split("&ansicht=");
+                const gruppen = daten ? daten.split("~") : [];
+
+                for (const gruppe of gruppen) {
+                    if (!/^\d+(\.\d+){2,25}$/.test(gruppe)) {
+                        gummis = [];
+                        melden("Dieser Geobrett-Link ist unvollständig oder ungültig.");
+                        break;
+                    }
+
+                    const [farbe, ...punkte] = gruppe.split(".").map(Number);
+                    if (!farben[farbe] || punkte.some(punkt => punkt >= anzahlNaegel) || new Set(punkte).size !== punkte.length) {
+                        gummis = [];
+                        melden("Dieser Geobrett-Link ist unvollständig oder ungültig.");
+                        break;
+                    }
+
+                    gummis.push({ farbe: farben[farbe], punkte });
+                }
+
+                ansichtLaden(ansicht);
+            }
+            anzeigen();
+        }
+
+        element("neu").addEventListener("click", () => {
+            auswahl = null;
+            verschieben = null;
+
+            melden("");
+            anzeigen();
+        });
+
+        element("fertig").addEventListener("click", fertigstellen);
+
+        element("zurueck").addEventListener("click", () => {
+            if (entwurf.length) {
+                entwurf.pop();
+                anzeigen();
+                return;
+            }
+
+            if (!verlauf.length) return;
+            gummis = verlauf.pop();
+            auswahl = null;
+            verschieben = null;
+
+            speichern();
+        });
+
+        element("entfernen").addEventListener("click", () => {
+
+            if (auswahl === null) {
+                entwurf = [];
+                anzeigen();
+                return;
+            }
+
+            merken();
+
+            gummis.splice(auswahl, 1);
+            auswahl = null;
+            verschieben = null;
+
+            speichern();
+        });
+
+        farbauswahl.addEventListener("change", () => {
+
+            if (auswahl === null) {
+                zeichneBrett();
+                return;
+            }
+
+            merken();
+            gummis[auswahl].farbe = farbauswahl.value;
+            speichern();
+        });
+
+        element("kopieren").addEventListener("click", async () => {
+            const link = brettLink(true);
+
+            try {
+                await navigator.clipboard.writeText(link);
+                melden("Link kopiert.");
+            } catch {
+                window.prompt("Geobrett-Link kopieren", link);
+            }
+        });
+
+        window.addEventListener("hashchange", laden);
+        
+        laden();
+    </script>
+</body>
+
+</html>
