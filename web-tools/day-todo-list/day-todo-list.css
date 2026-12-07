@@ -1,0 +1,492 @@
+:root {
+    color-scheme: light dark;
+    --canvas: #f7f3f5;
+    --paper: #fff;
+    --ink: #2a2228;
+    --muted: #6d606a;
+    --line: #e4dae1;
+    --shadow: #58354b16;
+    --accent: #a72565;
+    --accent-text: #fff;
+    --tint: #f8e9f1;
+    --track: #efe6eb;
+}
+
+@media (prefers-color-scheme:dark) {
+    :root {
+        --canvas: #1b171b;
+        --paper: #251f25;
+        --ink: #faf1f7;
+        --muted: #cbbcc6;
+        --line: #4e414b;
+        --shadow: #0004;
+        --accent: #ff91c4;
+        --accent-text: #361026;
+        --tint: #392333;
+        --track: #423442;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--canvas);
+    min-height: 100vh;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    width: min(100%, 980px);
+    margin: auto;
+    padding: clamp(20px, 5vw, 64px) clamp(14px, 4vw, 36px);
+}
+
+.shell {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px var(--shadow);
+}
+
+.masthead {
+    padding: clamp(20px, 4vw, 36px);
+    border-bottom: 1px solid var(--line);
+    background: var(--tint);
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 5vw, 2.7rem);
+    line-height: 1.13;
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+}
+
+p {
+    margin: 0;
+}
+
+.icon-button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    padding: 0;
+}
+
+.muted,
+footer {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.panel {
+    padding: clamp(16px, 4vw, 32px);
+}
+
+fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.field {
+    display: grid;
+    gap: 5px;
+}
+
+.field>span,
+legend {
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+input[type=text],
+button {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-height: 42px;
+    font: inherit;
+    padding: 7px 12px;
+}
+
+input[type=text] {
+    min-width: 0;
+    width: 100%;
+}
+
+button {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.primary {
+    color: var(--accent-text);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.primary:hover:not(:disabled) {
+    filter: brightness(.93);
+}
+
+.task-fieldset {
+    margin-top: 17px;
+}
+
+legend {
+    padding: 0 0 7px;
+}
+
+.draft-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.task-color {
+    width: clamp(72px, 17vw, 112px);
+    min-height: 42px;
+    padding: 5px 6px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: .86rem;
+}
+
+.draft-row[data-color] .task-color {
+    border-inline-start: 4px solid var(--task-color);
+}
+
+[data-color="pink"] {
+    --task-color: #dd5596;
+}
+
+[data-color="purple"] {
+    --task-color: #9468d9;
+}
+
+[data-color="red"] {
+    --task-color: #e05b65;
+}
+
+[data-color="gray"] {
+    --task-color: #89858d;
+}
+
+[data-color="green"] {
+    --task-color: #43a170;
+}
+
+[data-color="orange"] {
+    --task-color: #dd843b;
+}
+
+.draft-row+.draft-row {
+    margin-top: 7px;
+}
+
+.remove {
+    padding-inline: 10px;
+    min-width: 42px;
+    font-size: 1.15rem;
+}
+
+.edit-option {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: .9rem;
+}
+
+.edit-option input {
+    margin: .28em 0 0;
+    accent-color: var(--accent);
+}
+
+.popout-video {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 16px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    opacity: .01;
+    pointer-events: none;
+}
+
+#popout-fallback {
+    margin-top: 8px;
+}
+
+.view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#clock {
+    margin-inline-end: 12px;
+    color: var(--ink);
+    font-size: clamp(1.15rem, 3vw, 1.4rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+#today {
+    display: block;
+    margin-top: 5px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.view-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+}
+
+.view-head>h1,
+.view-title {
+    flex: 1 1 270px;
+    min-width: 0;
+}
+
+.progress {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+    max-width: 380px;
+}
+
+.progress-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#progress-percent {
+    font-weight: 650;
+    color: var(--accent);
+}
+
+progress {
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--track);
+}
+
+progress::-webkit-progress-bar {
+    background: var(--track);
+}
+
+progress::-webkit-progress-value {
+    background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+    background: var(--accent);
+}
+
+#checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.reminder-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 16px;   
+}
+
+.reminder-toggle,
+.reminder-minutes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: .9rem;
+}
+
+.reminder-notifications {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.reminder-notifications button {
+    min-height: 34px;
+    padding-block: 4px;
+    font-size: .86rem;
+}
+
+.reminder-toggle input {
+    accent-color: var(--accent);
+}
+
+.reminder-minutes input {
+    width: 4.7rem;
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 6px;
+}
+
+.reminder-banner {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: var(--tint);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+}
+
+.reminder-banner button {
+    margin-top: 6px;
+    min-height: 34px;
+    padding-block: 3px;
+}
+
+.check-row {
+    border-bottom: 1px solid var(--line);
+}
+
+.check-row:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.check-row label {
+    border-inline-start: 4px solid transparent;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 12px 6px;
+    cursor: pointer;
+}
+
+.check-row[data-color] label {
+    border-inline-start-color: var(--task-color);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.check-row label:hover {
+    background: var(--tint);
+}
+
+.check-row span {
+    overflow-wrap: anywhere;
+}
+
+.check-row input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: .13em 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.check-row input:checked+span {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+#form-error {
+    margin-top: 10px;
+    color: var(--accent);
+    font-size: .9rem;
+}
+
+#form-error:empty {
+    display: none;
+}
+
+#open-fallback {
+    align-self: center;
+    color: var(--accent);
+}
+
+#list-owner {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+}
+
+#draft-owner {
+    display: block;
+    margin-top: 4px;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    margin-top: 22px;
+}
+
+footer a {
+    color: inherit;
+}

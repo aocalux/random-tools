@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Day Todo List</title>
+    <link rel="stylesheet" href="day-todo-list.css">
+    <script src="day-todo-list.yattmjsb.js"></script>
+</head>
+
+<body>
+    <main>
+        <section class="shell" id="builder">
+            <header class="masthead">
+                <div class="view-head">
+
+                    <h1 id="builder-heading"></h1>
+
+                    <button type="button" id="info" class="icon-button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 11v5m0-8h.01"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <form id="form" class="panel">
+                <fieldset id="editor-fields">
+                    <div class="title-row">
+                        <label class="field"><span data-lang="title"></span><input id="title" type="text"
+                                maxlength="80"></label>
+                        <button type="button" id="name" data-lang="name"></button>
+                    </div>
+
+                    <span id="draft-owner" class="muted" hidden></span>
+                    <fieldset class="task-fieldset">
+                        <legend data-lang="tasks"></legend>
+                        <div id="draft-tasks"></div>
+                    </fieldset>
+
+                    <div class="reminder-settings">
+                        <label class="edit-option"><input id="allow-edit" type="checkbox"><span data-lang="allowEdit"></span></label>
+                        <label class="reminder-toggle"><input id="remind" type="checkbox"><span
+                                data-lang="remind"></span></label>
+                        <label class="reminder-minutes"><span data-lang="every"></span><input id="reminder-minutes"
+                                type="number" min="1" max="240" step="1" value="45" required><span
+                                data-lang="minutes"></span></label>
+                        <div id="reminder-notifications" class="reminder-notifications" hidden>
+                            <button type="button" id="test-notification" data-lang="testNotification"></button>
+                            <p id="notification-feedback" class="muted" role="status"></p>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" id="add" data-lang="add"></button>
+                        <button type="submit" class="primary" data-lang="finish"></button>
+                        <a id="open-fallback" target="_blank" rel="noopener noreferrer" data-lang="fallback" hidden></a>
+                    </div>
+
+                    <p id="form-error" role="alert"></p>
+                </fieldset>
+            </form>
+        </section>
+
+        <section class="shell" id="viewer" hidden>
+            <header class="masthead">
+                <div class="view-head">
+                    <div class="view-title">
+                        <h1 id="list-title"></h1><time id="today" class="muted"></time>
+                    </div>
+
+                    <div class="view-actions"><time id="clock"></time><button type="button" id="edit"
+                            class="icon-button" hidden>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                focusable="false">
+                                <path d="m4 20 1-5L16.5 3.5a2.1 2.1 0 0 1 3 3L8 18zM14.5 5.5l4 4"></path>
+                            </svg>
+                        </button>
+
+                        <button type="button" id="popout" class="icon-button">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                focusable="false">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <rect x="12" y="11" width="6" height="5" rx="1"></rect>
+                            </svg>
+                        </button>
+
+                        <button type="button" id="copy" class="icon-button">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                focusable="false">
+                                <path
+                                    d="m10 14 4-4m-6 7-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5-2 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0">
+                                </path>
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+
+                <p id="list-owner" class="muted" hidden></p>
+                <div id="popout-fallback" class="muted" hidden><span data-lang="popoutUnavailable"></span> <button
+                        type="button" id="popup" data-lang="normalPopup"></button></div>
+
+                <div class="progress">
+                    <div class="progress-stats"><label for="progress" class="muted" id="progress-text"></label><span
+                            id="progress-percent" aria-hidden="true"></span></div>
+                    <progress id="progress"></progress>
+                </div>
+            </header>
+
+            <div class="panel">
+                <div id="reminder-banner" class="reminder-banner" hidden>
+                    <p id="reminder-message" role="alert"></p>
+                    <button type="button" id="dismiss-reminder" data-lang="dismissReminder"></button>
+                </div>
+                <ul id="checklist"></ul>
+
+            </div>
+        </section>
+
+        <footer>
+            <a href="https://go.julia.sh/mit" target="_blank" rel="noopener noreferrer">
+                MIT License, Copyright © 2026 Julia Prickartz
+            </a>
+        </footer>
+    </main>
+
+    <script src="day-todo-list.lang.js"></script>
+    <script src="day-todo-list.js" defer></script>
+</body>
+
+</html>
