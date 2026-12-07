@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-en="Create a timeline">Zeitstrahl erstellen</title>
+    <link rel="stylesheet" href="zeitstrahl.css">
+</head>
+
+<body>
+    <main>
+        <div class="workspace">
+            <section class="panel editor-panel" >
+                <h2 id="editor-heading" data-en="Events">Ereignisse</h2>
+                <div class="settings">
+                    <label><span data-en="Orientation">Ausrichtung</span><select id="direction">
+                            <option value="horizontal">Horizontal</option>
+                            <option value="vertical" data-en="Vertical">Vertikal</option>
+                        </select></label>
+                    <label><span data-en="Order">Reihenfolge</span><select id="order">
+                            <option value="date" data-en="By date">Nach Datum</option>
+                            <option value="manual" data-en="Manual">Manuell</option>
+                        </select></label>
+                    <label><span data-en="Spacing">Abstände</span><select id="spacing">
+                            <option value="even" data-en="Even">Gleichmäßig</option>
+                            <option value="scaled" data-en="To scale">Maßstabsgetreu</option>
+                        </select></label>
+                    <label class="color"><span data-en="Line color">Linienfarbe</span><input id="color" type="color"
+                            value="#b42b76"></label>
+                </div>
+                <label class="gap-option" id="gap-option" hidden><input id="compress-gaps" type="checkbox"><span
+                        data-en="Shorten large gaps">Große Lücken kürzen</span></label>
+                <details class="gap-settings" id="gap-settings" hidden>
+                    <summary data-en="Gap settings">Lückeneinstellungen</summary>
+                    <label><span data-en="Threshold in days (optional)">Schwelle in Tagen (optional)</span><input
+                            id="gap-threshold" type="text" maxlength="24" spellcheck="false"
+                            aria-describedby="gap-help"></label>
+                    <label><span data-en="Formula for the excess (optional)">Formel für den überschüssigen Teil
+                            (optional)</span><input id="gap-formula" type="text" maxlength="160" spellcheck="false"
+                            aria-describedby="gap-help"></label>
+                    <p class="hint" id="gap-help"
+                        data-en="The default threshold is four times the lower median of the gaps. Enter a number of days or a multiple such as 2 * median. x is the number of days above the threshold s. The formula returns how many of those days to display. Use decimal points in formulas. Supported functions: log, log1p, log10, sqrt, abs, min, max and pow.">
+                        Die Standardschwelle ist das Vierfache des unteren Medians der Lücken. Gib eine Anzahl von Tagen
+                        oder ein Vielfaches wie 2 * median ein. x ist die Anzahl der Tage über der Schwelle s. Die
+                        Formel gibt an, wie viele davon dargestellt werden. In Formeln gilt der Dezimalpunkt. Verfügbar
+                        sind log, log1p, log10, sqrt, abs, min, max und pow.</p>
+                </details>
+                <p class="hint"
+                    data-en="Enter a year, month, or date, such as 1989, 1989-11, or 1989-11-09. To use proportional spacing, give every event a valid date. Markdown supports **bold**, *italics*, `code`, lists, and links.">
+                    Datum als Jahr, Monat oder Tag eingeben, z. B. 1989, 1989-11 oder 09.11.1989. Für maßstabsgetreue
+                    Abstände braucht jedes Ereignis ein gültiges Datum. Markdown unterstützt **fett**, *kursiv*, `Code`,
+                    Listen und Links.</p>
+                <div id="events"></div>
+                <button id="add" type="button" data-en="+ Event">+ Ereignis</button>
+            </section>
+            <section id="preview-panel" class="panel preview-panel" >
+                <div class="preview-head">
+                    <h2 id="preview-heading" data-en="Preview">Vorschau</h2>
+                    <div class="actions">
+                        <button id="preview-theme" type="button" aria-pressed="false"
+                            data-en="Dark mode">Dunkelmodus</button>
+                        <button id="svg" type="button">SVG</button>
+                        <button id="png" type="button">PNG</button>
+                        <button id="copy" type="button" data-en="Copy link">Link kopieren</button>
+                        <button id="copy-embed" type="button" data-en="Copy embed link">Embed-Link kopieren</button>
+                    </div>
+                </div>
+                <div id="preview" tabindex="0" role="region" aria-label="Zeitstrahl-Vorschau"
+                    data-en-label="Timeline preview"></div>
+                <p id="scale-status" class="hint" role="status"></p>
+                <p id="status" role="status"></p>
+            </section>
+        </div>
+        <footer class="license"><a href="https://go.julia.sh/mit" target="_blank" rel="noopener noreferrer">MIT License,
+                Copyright © 2026 Julia Prickartz</a></footer>
+        <template id="event-template">
+            <div class="event" role="group">
+                <div class="event-head"><strong></strong>
+                    <div class="actions">
+                        <button type="button" data-move="-1" aria-label="Ereignis nach oben verschieben"
+                            data-en-label="Move event up">↑</button>
+                        <button type="button" data-move="1" aria-label="Ereignis nach unten verschieben"
+                            data-en-label="Move event down">↓</button>
+                        <button type="button" data-remove aria-label="Ereignis entfernen"
+                            data-en-label="Remove event">×</button>
+                    </div>
+                </div>
+                <div class="event-dates">
+                    <label><span data-en="Date">Datum</span><input data-field="date" maxlength="24"></label>
+                    <label><span data-en="End date (optional)">Enddatum (optional)</span><input data-field="end"
+                            maxlength="24"></label>
+                </div>
+                <label><span data-en="Title">Titel</span><input data-field="title" maxlength="160"></label>
+                <label><span data-en="Description">Beschreibung</span><textarea data-field="description"
+                        maxlength="1500"></textarea></label>
+            </div>
+        </template>
+    </main>
+    <script src="zeitstrahl.js"></script>
+</body>
+
+</html>
