@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Dashboard</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #faf8fa;
+            --ink: #302630;
+            --tile: #fff;
+            --line: #e5dce3;
+            --accent: #b83d80;
+            --soft: #f8e6f0
+        }
+
+        a {
+            color: var(--accent);
+        }
+
+        a:hover {
+            color: var(--accent);
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #191619;
+                --ink: #eee5eb;
+                --tile: #242024;
+                --line: #41343e;
+                --accent: #f29acb;
+                --soft: #392332
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 system-ui, sans-serif;
+            scrollbar-gutter: stable
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 24px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        header h1 {
+            font-size: 20px;
+            margin: 0 auto 0 0;
+            font-weight: 600
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer;
+            background: var(--tile);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 8px 12px
+        }
+
+        button:hover,
+        a.tile:hover {
+            background: var(--soft);
+            border-color: var(--accent)
+        }
+
+        button[aria-pressed=true] {
+            color: var(--accent);
+            background: var(--soft)
+        }
+
+        .icon {
+            display: inline-grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            flex-shrink: 0
+        }
+
+        .icon svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        #widgets {
+            text-align: center;
+            padding: 45px 0 30px
+        }
+
+        #clock {
+            font-size: clamp(48px, 9vw, 100px);
+            font-weight: bolder;
+            letter-spacing: -.06em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15
+        }
+
+        #date {
+            color: var(--accent);
+            font-size: 17px
+        }
+
+        section {
+            margin: 28px 0
+        }
+
+        .grouphead {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px
+        }
+
+        .grouphead h2 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 auto 0 0
+        }
+
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr));
+            gap: 10px
+        }
+
+        .tile {
+            min-height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 14px;
+            background: var(--tile);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            color: inherit;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+            width: 100%;
+            font-weight: 500
+        }
+
+        .folder {
+            border-style: dashed
+        }
+
+        .wrap {
+            min-width: 0;
+            position: relative
+        }
+
+        .tools {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 5px
+        }
+
+        .tools .icon {
+            width: 29px;
+            height: 29px
+        }
+
+        .tools svg {
+            width: 15px;
+            height: 15px
+        }
+
+        dialog {
+            background: var(--bg);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            width: min(520px, calc(100% - 24px));
+            max-height: 85dvh;
+            overflow: auto
+        }
+
+        dialog::backdrop {
+            background: #0007
+        }
+
+        dialog header {
+            margin-bottom: 20px
+        }
+
+        dialog h2 {
+            font-size: 18px;
+            margin: 0 auto 0 0
+        }
+
+        label.field {
+            display: grid;
+            gap: 5px;
+            margin: 12px 0
+        }
+
+        input:not([type=checkbox]),
+        select {
+            width: 100%;
+            padding: 9px;
+            background: var(--tile);
+            border: 1px solid var(--line);
+            border-radius: 7px
+        }
+
+        label.check {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 14px 0
+        }
+
+        input[type=checkbox] {
+            accent-color: var(--accent)
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 20px
+        }
+
+        .primary {
+            background: var(--soft);
+            color: var(--accent)
+        }
+
+        small,
+        footer {
+            font-size: 12px;
+            opacity: .75
+        }
+
+        footer {
+            text-align: center;
+            margin: 48px 0 12px
+        }
+
+        footer button {
+            border: 0;
+            background: none;
+            text-decoration: underline;
+            padding: 0
+        }
+
+        #status {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--tile);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 9px 16px;
+            z-index: 10
+        }
+
+        #status:empty,
+        [hidden] {
+            display: none !important
+        }
+
+        .empty {
+            opacity: .65;
+            text-align: center;
+            padding: 30px
+        }
+
+        .danger {
+            color: #c54a65
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 14px
+            }
+
+            .tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        main {
+            max-width: 1000px;
+            padding: 24px 28px 48px
+        }
+
+        main>header {
+            justify-content: flex-end
+        }
+
+        #widgets {
+            padding: 24px 0 20px
+        }
+
+        #clock {
+            font-size: clamp(36px, 6vw, 58px);
+            letter-spacing: -.045em;
+            font-weight: 400
+        }
+
+        #date {
+            font-size: 15px;
+            color: var(--ink);
+            opacity: .7
+        }
+
+        section {
+            margin: 24px 0 32px
+        }
+
+        .grouphead {
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 9px;
+            margin-bottom: 12px
+        }
+
+        .grouphead h2 {
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .grouphead h2:before {
+            content: '';
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--group-color, var(--accent))
+        }
+
+        .tiles {
+            grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+            gap: 10px
+        }
+
+        .tile {
+            min-height: 76px;
+            font-size: 17px;
+            font-weight: 550;
+            border-radius: 9px;
+            border-top: 3px solid var(--group-color, var(--line))
+        }
+
+        .folder {
+            border-style: solid;
+            border-top-style: solid
+        }
+
+        .folder:before {
+            content: '▱';
+            margin-right: 7px;
+            opacity: .65
+        }
+
+        .legal {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .legal button {
+            font-size: 13px
+        }
+
+        .privacy-copy {
+            font-size: 14px;
+            line-height: 1.6
+        }
+
+        .swatches {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .swatches button {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 2px solid var(--line);
+            background: var(--swatch)
+        }
+
+        .swatches button[aria-pressed=true] {
+            outline: 2px solid var(--ink);
+            outline-offset: 2px
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 14px
+            }
+
+            .tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        /* Compact dashboard and fixed-size folder view */
+        main {
+            max-width: none;
+            padding: 10px 14px 12px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            column-gap: 12px
+        }
+
+        main>header {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: start
+        }
+
+        #widgets {
+            grid-column: 1;
+            grid-row: 1;
+            text-align: left;
+            padding: 0;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            min-height: 36px
+        }
+
+        #clock {
+            font-size: 34px;
+            line-height: 1.08;
+            letter-spacing: -.04em
+        }
+
+        #date {
+            font-size: 13px
+        }
+
+        #groups {
+            grid-column: 1/-1;
+            min-width: 0
+        }
+
+        section {
+            margin: 12px 0 16px
+        }
+
+        .grouphead {
+            padding-bottom: 5px;
+            margin-bottom: 7px
+        }
+
+        .tiles {
+            gap: 7px;
+            grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr))
+        }
+
+        .tile {
+            min-height: 60px;
+            padding: 8px 10px
+        }
+
+        .folder:before {
+            content: '';
+            display: inline-block;
+            width: 21px;
+            height: 21px;
+            flex: 0 0 21px;
+            margin-right: 8px;
+            opacity: 1;
+            background: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M3 11h18'/%3E%3C/svg%3E") center/contain no-repeat;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M3 11h18'/%3E%3C/svg%3E") center/contain no-repeat
+        }
+
+        #modal {
+            width: 78vw;
+            height: 68dvh;
+            max-width: calc(100vw - 20px);
+            max-height: calc(100dvh - 20px);
+            padding: 12px;
+            overflow: hidden
+        }
+
+        #modal[open] {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        #modal>header {
+            margin: 0;
+            padding-bottom: 7px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0
+        }
+
+        #modal>.tiles {
+            overflow: auto;
+            align-content: start;
+            flex: 1;
+            min-height: 0;
+            grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr));
+            gap: 6px
+        }
+
+        #modal .tile {
+            min-height: 43px;
+            font-size: 14px;
+            padding: 6px 8px;
+            border-top-width: 1px;
+            border-radius: 6px
+        }
+
+        #modal .folder:before {
+            width: 17px;
+            height: 17px;
+            flex-basis: 17px;
+            margin-right: 5px
+        }
+
+        #modal .empty {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            margin: 0;
+            padding: 0;
+            pointer-events: none
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 8px;
+                column-gap: 6px
+            }
+
+            #widgets {
+                gap: 2px;
+                flex-direction: column
+            }
+
+            #clock {
+                font-size: 29px
+            }
+
+            #date {
+                font-size: 11px
+            }
+
+            .tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            #modal {
+                width: 94vw;
+                height: 72dvh;
+                padding: 9px
+            }
+        }
+
+        /* Centered dashboard, compact vertical rhythm */
+        main {
+            display: block;
+            max-width: 1100px;
+            padding: 18px 24px 24px;
+            margin: auto
+        }
+
+        main>header {
+            justify-content: flex-end;
+            min-height: 36px
+        }
+
+        #widgets {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 4px;
+            padding: 6px 0 12px;
+            min-height: 0
+        }
+
+        #clock {
+            font-size: clamp(54px, 8vw, 82px);
+            line-height: 1.08;
+            font-weight: 400;
+            letter-spacing: -.045em
+        }
+
+        #date {
+            font-size: 16px;
+            line-height: 1.4
+        }
+
+        #toolbar .icon {
+            width: 36px;
+            height: 36px
+        }
+
+        #toolbar .icon svg {
+            width: 19px;
+            height: 19px
+        }
+
+        section {
+            margin: 14px 0 22px
+        }
+
+        .tiles {
+            gap: 9px;
+            grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr))
+        }
+
+        .tile {
+            min-height: 72px;
+            font-size: 17px;
+            padding: 10px 12px
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 12px 14px 20px
+            }
+
+            #widgets {
+                padding: 8px 0 12px
+            }
+
+            #clock {
+                font-size: 56px
+            }
+
+            #date {
+                font-size: 14px
+            }
+
+            .tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header><span id="toolbar"></span></header>
+        <div id="widgets">
+            <div id="clock"></div>
+            <div id="date"></div>
+        </div>
+        <div id="groups"></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <dialog id="editor"></dialog>
+    <div id="status" role="status"></div>
+    <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+        KEY = "custom-dashboard-v1",
+        OPT = KEY + "-enabled";
+
+    const icons = {
+        edit: "M12 20h9M16 4l4 4L8 20H4v-4z",
+        plus: "M12 5v14M5 12h14",
+        settings: "M4 7h16M4 17h16M8 4v6M16 14v6",
+        link: "M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2",
+        close: "M6 6l12 12M18 6L6 18",
+        trash: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7",
+        left: "M15 5l-7 7 7 7",
+        right: "M9 5l7 7-7 7",
+        folder: "M3 6h7l2 3h9v11H3z",
+        check: "M4 12l5 5L20 6",
+    };
+
+    function el(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+    }
+
+    function icon(name, label, fn) {
+        const b = el("button", "icon");
+        b.type = "button";
+        b.title = label;
+        b.setAttribute("aria-label", label);
+        b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+        b.onclick = fn;
+        return b;
+    }
+
+    function button(text, fn, cls) {
+        const b = el("button", cls, text);
+        b.type = "button";
+        b.onclick = fn;
+        return b;
+    }
+
+    const colors = {
+        neutral: "#92909a",
+        pink: "#d65a9c",
+        lila: "#9270d5",
+        blau: "#548bd4",
+        gruen: "#499c73",
+        rot: "#d65c65",
+        orange: "#d88b45",
+        gelb: "#c2a43d",
+    };
+
+    function fresh() {
+        return {
+            title: "Dashboard",
+            clock: true,
+            date: true,
+            newTab: false,
+            groups: [{ name: "Links", color: "neutral", items: [] }],
+        };
+    }
+
+    let enabled = false,
+        editing = false,
+        state = fresh(),
+        folder = null,
+        timer;
+    try {
+        enabled = localStorage.getItem(OPT) === "1";
+    } catch { }
+    function safeURL(s) {
+        if (typeof s !== "string") return null;
+        s = s.trim();
+        if (!s || /\s/.test(s)) return null;
+        if (!/^https?:\/\//i.test(s)) {
+            if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[^/:]+:\d+(?:[/?#]|$)/.test(s))
+                return null;
+            s = "https://" + s.replace(/^\/\//, "");
+        }
+        try {
+            const u = new URL(s);
+            return ["https:", "http:"].includes(u.protocol) && u.hostname
+                ? u.href
+                : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function clean(s) {
+        if (!s || !Array.isArray(s.groups)) throw Error();
+
+        const str = (v, d = "") => (typeof v === "string" ? v.slice(0, 500) : d);
+        const items = (a, depth = 0) =>
+            Array.isArray(a) && depth < 12
+                ? a.slice(0, 500).flatMap((x) => {
+                    if (!x || typeof x !== "object") return [];
+                    if (x.type === "folder")
+                        return [
+                            {
+                                type: "folder",
+                                name: str(x.name, "Ordner"),
+                                items: items(x.items, depth + 1),
+                            },
+                        ];
+                    const url = safeURL(x.url);
+                    return url
+                        ? [{ type: "link", name: str(x.name, "Link"), url }]
+                        : [];
+                })
+                : [];
+
+        return {
+            title: str(s.title, "Dashboard"),
+            clock: s.clock !== false,
+            date: s.date !== false,
+            newTab: s.newTab === true,
+            groups: s.groups
+                .slice(0, 100)
+                .filter((g) => g && typeof g === "object")
+                .map((g) => ({
+                    name: str(g.name, "Links"),
+                    color: Object.hasOwn(colors, g.color) ? g.color : "neutral",
+                    items: items(g.items),
+                })),
+        };
+    }
+
+    function encode(s) {
+        const bytes = new TextEncoder().encode(JSON.stringify(s));
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decode(s) {
+        return clean(
+            JSON.parse(
+                new TextDecoder().decode(
+                    Uint8Array.from(
+                        atob(s.replace(/-/g, "+").replace(/_/g, "/")),
+                        (c) => c.charCodeAt(0),
+                    ),
+                ),
+            ),
+        );
+    }
+
+    function load() {
+        try {
+            if (location.hash.length > 1) state = decode(location.hash.slice(1));
+            else if (enabled) {
+                const saved = localStorage.getItem(KEY);
+                if (saved) state = clean(JSON.parse(saved));
+            }
+        } catch {
+            notify("Dashboard konnte nicht geladen werden.");
+        }
+    }
+
+    function notify(s) {
+        $("status").textContent = s;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("status").textContent = ""), 3500);
+    }
+
+    function persist() {
+        if (enabled)
+            try {
+                localStorage.setItem(KEY, JSON.stringify(state));
+            } catch { notify("Lokales Speichern fehlgeschlagen."); }
+    }
+
+    function changed() {
+        if (location.hash) history.replaceState(null, "", "#" + encode(state));
+        persist();
+        render();
+
+        if (folder && $("modal").open) showFolder(folder);
+    }
+
+    async function share() {
+        const url = new URL(location.href);
+        url.hash = encode(state);
+        try {
+            await navigator.clipboard.writeText(url.href);
+            notify("Link kopiert");
+        } catch {
+            openEditor("Dashboard-Link", (body) => {
+                const i = el("input");
+                i.value = url.href;
+                i.readOnly = true;
+                body.append(i);
+                i.select();
+            });
+        }
+    }
+
+    function heading(d, title, close) {
+        const h = el("header");
+        h.append(el("h2", "", title), icon("close", "Schließen", close));
+        d.append(h);
+    }
+
+    function openEditor(title, build) {
+        const d = $("editor");
+        d.replaceChildren();
+        heading(d, title, () => d.close());
+        build(d);
+
+        if (!d.open) d.showModal();
+    }
+
+    function field(parent, label, value = "", type = "text") {
+        const l = el("label", "field", label),
+            i = el("input");
+        i.type = type;
+        i.value = value;
+        i.required = true;
+        l.append(i);
+        parent.append(l);
+
+        return i;
+    }
+
+    function actions(parent, fn) {
+        const a = el("div", "actions");
+        a.append(
+            button("Abbrechen", () => $("editor").close()),
+            button("Speichern", fn, "primary"),
+        );
+
+        parent.append(a);
+    }
+
+    function editGroup(g) {
+        openEditor(g ? "Gruppe bearbeiten" : "Neue Gruppe", (d) => {
+            const n = field(d, "Name", g?.name || "");
+            let color = g?.color || "neutral";
+            d.append(el("div", "", "Farbe"));
+            const sw = el("div", "swatches");
+            for (const [key, value] of Object.entries(colors)) {
+                const b = button("", () => {
+                    color = key;
+                    for (const x of sw.children)
+                        x.setAttribute(
+                            "aria-pressed",
+                            String(x.dataset.color === color),
+                        );
+                });
+                b.dataset.color = key;
+                b.title = key;
+                b.setAttribute("aria-label", key);
+                b.setAttribute("aria-pressed", String(key === color));
+                b.style.setProperty("--swatch", value);
+                sw.append(b);
+            }
+
+            d.append(sw);
+            actions(d, () => {
+                if (!n.value.trim()) {
+                    n.focus();
+                    return;
+                }
+                if (g) {
+                    g.name = n.value.trim();
+                    g.color = color;
+                } else
+                    state.groups.push({ name: n.value.trim(), color, items: [] });
+                d.close();
+                changed();
+            });
+        });
+    }
+
+    function editItem(items, item, type) {
+        openEditor(
+            item ? "Bearbeiten" : type === "folder" ? "Neuer Ordner" : "Neuer Link",
+            (d) => {
+                const n = field(d, "Name", item?.name || "");
+                const u =
+                    type === "link"
+                        ? field(d, "URL", item?.url || "", "text")
+                        : null;
+                actions(d, () => {
+
+                    if (!n.value.trim()) {
+                        n.focus();
+                        return;
+                    }
+
+                    let url;
+                    if (u) {
+                        url = safeURL(u.value.trim());
+                        if (!url) {
+                            u.setCustomValidity(
+                                "Bitte eine gültige Webadresse eingeben.",
+                            );
+                            u.reportValidity();
+                            u.oninput = () => u.setCustomValidity("");
+                            return;
+                        }
+                    }
+
+                    const next =
+                        type === "folder"
+                            ? {
+                                type,
+                                name: n.value.trim(),
+                                items: item?.items || [],
+                            }
+                            : { type, name: n.value.trim(), url };
+                    if (item) Object.assign(item, next);
+                    else items.push(next);
+                    d.close();
+                    changed();
+                });
+            },
+        );
+    }
+
+    function move(a, i, delta) {
+        const j = i + delta;
+        if (j < 0 || j >= a.length) return;
+        [a[i], a[j]] = [a[j], a[i]];
+        changed();
+    }
+
+    function remove(a, i) {
+        if (confirm("„" + a[i].name + "“ wirklich löschen?")) {
+            a.splice(i, 1);
+            changed();
+        }
+    }
+
+    function controls(a, i, edit) {
+        const t = el("div", "tools");
+        t.append(icon("edit", "Bearbeiten", edit));
+
+        if (i > 0) t.append(icon("left", "Nach vorne", () => move(a, i, -1)));
+        if (i < a.length - 1)
+            t.append(icon("right", "Nach hinten", () => move(a, i, 1)));
+
+        t.append(icon("trash", "Löschen", () => remove(a, i)));
+
+        return t;
+    }
+
+    function tiles(items) {
+        const grid = el("div", "tiles");
+
+        items.forEach((item, i) => {
+            const w = el("div", "wrap");
+            let t;
+            if (item.type === "folder") {
+                t = button(item.name, () => showFolder(item), "tile folder");
+                t.title = "Ordner öffnen";
+            } else {
+                t = el("a", "tile", item.name);
+                t.href = item.url;
+                if (state.newTab) {
+                    t.target = "_blank";
+                    t.rel = "noopener noreferrer";
+                }
+            }
+            w.append(t);
+
+            if (editing)
+                w.append(
+                    controls(items, i, () => editItem(items, item, item.type)),
+                );
+            grid.append(w);
+        });
+
+        if (editing) {
+            grid.append(
+                button("+ Link", () => editItem(items, null, "link"), "tile"),
+                button(
+                    "+ Ordner",
+                    () => editItem(items, null, "folder"),
+                    "tile folder",
+                ),
+            );
+        }
+
+        return grid;
+    }
+
+    function showFolder(f) {
+        folder = f;
+        const d = $("modal");
+        d.replaceChildren();
+        heading(d, f.name, () => d.close());
+        d.append(tiles(f.items));
+
+        if (!f.items.length && !editing)
+            d.append(el("p", "empty", "Dieser Ordner ist leer."));
+
+        if (!d.open) d.showModal();
+    }
+
+    $("modal").addEventListener("close", () => (folder = null));
+
+    function check(parent, label, value, fn) {
+        const l = el("label", "check"),
+            i = el("input");
+        i.type = "checkbox";
+        i.checked = value;
+        i.onchange = () => fn(i.checked, i);
+        l.append(i, document.createTextNode(label));
+        parent.append(l);
+    }
+
+    function settings() {
+        openEditor("Einstellungen", (d) => {
+            check(d, "Uhrzeit", state.clock, (v) => {
+                state.clock = v;
+                changed();
+            });
+
+            check(d, "Datum", state.date, (v) => {
+                state.date = v;
+                changed();
+            });
+
+            check(d, "Links in neuem Tab öffnen", state.newTab, (v) => {
+                state.newTab = v;
+                changed();
+            });
+
+            d.append(
+                el("hr"),
+                el(
+                    "p",
+                    "privacy-copy",
+                    "Optionaler Local Storage: Speichert Links, Gruppen, Ordner, Widgets und Einstellungen sowie die Einwilligung dauerhaft in diesem Browser. Keine Übermittlung durch die App. Die Einwilligung ist freiwillig und jederzeit hier widerrufbar; dabei werden die App-Speichereinträge gelöscht. Ohne Einwilligung bleiben alle Funktionen einschließlich URL-Export verfügbar.",
+                ),
+            );
+
+            check(
+                d,
+                "Ich willige in die lokale Speicherung ein",
+                enabled,
+                (v, i) => {
+                    try {
+                        if (v) {
+                            localStorage.setItem(OPT, "1");
+                            enabled = true;
+                            persist();
+                        } else {
+                            localStorage.removeItem(KEY);
+                            localStorage.removeItem(OPT);
+                            enabled = false;
+                        }
+                        notify(
+                            v
+                                ? "Lokale Speicherung aktiviert"
+                                : "Lokale Daten gelöscht",
+                        );
+                    } catch {
+                        i.checked = enabled;
+                        notify("Speicher nicht verfügbar");
+                    }
+                },
+            );
+
+            const a = el("div", "actions");
+            a.append(
+                button("Datenschutz", privacy),
+                button(
+                    "Neues Dashboard",
+                    () => {
+                        if (confirm("Aktuelles Dashboard ersetzen?")) {
+                            state = fresh();
+                            changed();
+                            d.close();
+                        }
+                    },
+                    "danger",
+                ),
+                button("Fertig", () => d.close(), "primary"),
+            );
+
+            d.append(a);
+
+            const disclamer = document.createElement("span");
+            disclamer.style = 'display: block; align-self: start; width: 100%;';
+            disclamer.textContent = "Developed with AI assistance, reviewed and corrected by a human. ";
+
+            const legal = el("div", "legal");
+
+            const div = document.createElement("div");
+            div.appendChild(document.createElement("br"));
+            legal.append(div); 
+
+            const cr = document.createElement("a");
+            cr.textContent = "MIT License, Copyright © 2026 Julia Prickartz";
+            cr.href = "https://go.julia.sh/mit";
+            cr.target = "_blanck";
+            cr.style = 'display: block; align-self: start; width: 100%;';
+
+            legal.append(disclamer);
+            legal.append(cr);
+
+            d.append(legal);
+        });
+    }
+
+    function render() {
+        document.title = state.title || "Dashboard";
+        const bar = $("toolbar");
+        bar.replaceChildren();
+        bar.style.display = "flex";
+        bar.style.gap = "6px";
+
+        const e = icon(
+            editing ? "check" : "edit",
+            editing ? "Bearbeitung beenden" : "Dashboard bearbeiten",
+            () => {
+                editing = !editing;
+                render();
+            },
+        );
+
+        e.setAttribute("aria-pressed", String(editing));
+        bar.append(
+            e,
+            icon("link", "Dashboard-Link kopieren", share),
+            icon("settings", "Einstellungen", settings),
+        );
+
+        $("clock").hidden = !state.clock;
+        $("date").hidden = !state.date;
+        $("widgets").hidden = !state.clock && !state.date;
+
+        const root = $("groups");
+        root.replaceChildren();
+
+        state.groups.forEach((g, i) => {
+            const s = el("section"),
+                h = el("div", "grouphead");
+            h.append(el("h2", "", g.name));
+            if (editing) h.append(controls(state.groups, i, () => editGroup(g)));
+            s.style.setProperty("--group-color", colors[g.color] || colors.neutral);
+            s.append(h, tiles(g.items));
+            root.append(s);
+        });
+
+        if (editing) root.append(button("+ Gruppe", () => editGroup(null)));
+        if (!editing && !state.groups.some((g) => g.items.length))
+            root.append(
+                el(
+                    "p",
+                    "empty",
+                    "Über das Stift-Symbol kannst du dein Dashboard gestalten.",
+                ),
+            );
+
+        tick();
+    }
+    function tick() {
+        const now = new Date();
+        $("clock").textContent = now.toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+
+        $("date").textContent = now.toLocaleDateString("de-DE", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    }
+    function privacy() {
+        openEditor("Ergänzende Datenschutzhinweise", (d) => {
+            d.append(
+                el(
+                    "p",
+                    "privacy-copy",
+                    "Diese Hinweise ergänzen die allgemeine Datenschutzerklärung des Seitenbetreibers für die Anwendung Custom Dashboard. Die Anwendung setzt keine Cookies.",
+                ),
+                el(
+                    "p",
+                    "privacy-copy",
+                    "Bei freiwilliger Einwilligung speichert die Anwendung die Dashboard-Konfiguration (Links, Namen, Gruppen, Ordner, Widgets und Einstellungen) sowie den Einwilligungsstatus im Local Storage des Browsers. Zweck ist die Wiederherstellung des Dashboards bei späteren Besuchen. Grundlage ist § 25 Abs. 1 TDDDG und, soweit personenbezogene Daten verarbeitet werden, Art. 6 Abs. 1 lit. a DSGVO.",
+                ),
+                el(
+                    "p",
+                    "privacy-copy",
+                    "Zur Prüfung einer bereits erteilten Einwilligung wird ausschließlich der dafür vorgesehene Statusschlüssel abgefragt. Die Daten bleiben bis zum Widerruf oder Löschen der Browserdaten gespeichert. Die Einwilligung kann jederzeit in den Einstellungen widerrufen werden. Die App löscht dann ihre beiden Speichereinträge. Die Rechtmäßigkeit der bisherigen Verarbeitung bleibt unberührt.",
+                ),
+                el(
+                    "p",
+                    "privacy-copy",
+                    "Die App übermittelt die Konfiguration nicht an einen Server. Exportierte Links enthalten die Konfiguration im URL-Fragment in lesbar dekodierbarer Form. Empfänger eines solchen Links können diese Daten einsehen. Beim Aufruf externer Links gelten die Hinweise der jeweiligen Zielseite. Für Hosting, Verantwortliche, Kontakt und Betroffenenrechte gilt ergänzend die allgemeine Datenschutzerklärung des Seitenbetreibers.",
+                ),
+                button("Zurück", settings),
+            );
+        });
+    }
+
+    load();
+    render();
+    setInterval(tick, 1000);
+    
+    window.addEventListener("hashchange", () => {
+        if (location.hash) {
+            load();
+            render();
+        }
+    });
+    </script>
+</body>
+
+</html>
