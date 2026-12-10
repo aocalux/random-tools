@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Termbaum</title>
+
+    <link rel="stylesheet" href="termbaum.css">
+</head>
+
+<body>
+    <main>
+        <h1>Termbaum</h1>
+        <form id="form">
+            <label class="visually-hidden" for="term">Term eingeben</label>
+            <div class="row entry">
+                <input id="term" value="3(x + 2) − x²" maxlength="240" autocomplete="off" spellcheck="false"
+                    aria-describedby="error">
+                <button class="primary">Baum erstellen</button>
+            </div>
+            <p id="error" role="alert" hidden></p>
+        </form>
+        <div class="row" aria-label="Baumansicht">
+            <button id="practice" aria-pressed="false">Schrittweise aufdecken</button>
+            <button id="reveal" hidden>Alles zeigen</button>
+        </div>
+        <section id="result" aria-label="Termstruktur">
+            <p id="expression" aria-label="Term mit markiertem Teilterm"></p>
+            <div id="viewport" tabindex="0" aria-label="Scrollbarer Termbaum">
+                <div id="tree"></div>
+            </div>
+            <p id="detail" aria-live="polite"></p>
+        </section>
+        <section id="examples" aria-labelledby="example-heading">
+            <h2 id="example-heading">Grundlagen</h2>
+            <div class="row">
+                <button>2 + 3 · x</button><button>(2 + 3) · x</button>
+                <button>3(x + 2) − x²</button><button>−x² + (x − 1)/2</button>
+                <button>(−x)² + 1,5xy</button>
+            </div>
+            <h2>Verschachtelte Terme</h2>
+            <div class="row">
+                <button>2(x − 3(y + 1)) + 4</button>
+                <button>(2x − 3)(x² + y) − 5</button>
+                <button>(x + 1)² − (x − 1)²</button>
+                <button>(a + b)/(c − d) − (a − b)/(c + d)</button>
+                <button>−((x + 2)/(2x − 1))³ + 3y</button>
+                <button>((a + b)² − (a − b)²)/(4ab) + (x − y)^(-2)</button>
+            </div>
+        </section>
+        <footer><a href="https://go.julia.sh/mit" target="_blank" rel="noopener noreferrer">MIT License, Copyright ©
+                2026 Julia Prickartz</a></footer>
+    </main>
+    <script src="termbaum.js" defer></script>
+</body>
+
+</html>
