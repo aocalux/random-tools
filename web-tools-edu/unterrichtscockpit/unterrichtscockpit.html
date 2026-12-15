@@ -1,0 +1,1283 @@
+<!-- TODO: split up in multiple files -->
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Unterrichtscockpit</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf9fa;
+      --fg: #29252a;
+      --line: #d8d1d7;
+      --accent: #a32b70;
+      --panel: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #191719;
+        --fg: #eee9ed;
+        --line: #494149;
+        --accent: #f29acb;
+        --panel: #242124;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px system-ui,
+        sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 8px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
+    header,
+    footer {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    header strong {
+      margin-right: auto;
+    }
+
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(230px, 320px) 1fr;
+      gap: 24px;
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      padding-right: 20px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 12px 0 4px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .phase {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .phase.active {
+      border-color: var(--accent);
+      border-left: 4px solid var(--accent);
+    }
+
+    .preview {
+      border: 1px solid var(--line);
+      margin-top: 24px;
+      min-height: 260px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(36px, 7vw, 100px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+    }
+
+    .task {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: clamp(18px, 3vw, 40px);
+    }
+
+    .meta {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bar {
+      height: 5px;
+      background: var(--line);
+      margin: 16px 0;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    footer {
+      border: 0;
+      font-size: 12px;
+      align-self: left;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    .stage {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 5vw;
+      justify-content: center;
+      text-align: center;
+      overflow: auto;
+    }
+
+    .stage .clock {
+      font-size: clamp(60px, 16vw, 230px);
+    }
+
+    .stage .task {
+      font-size: clamp(24px, 4vw, 70px);
+    }
+
+    .stage .meta {
+      font-size: clamp(18px, 2.5vw, 40px);
+    }
+
+    .stage .wall {
+      position: fixed;
+      right: 3vw;
+      top: 2vw;
+      font-size: clamp(16px, 2vw, 30px);
+    }
+
+    .stage.blank {
+      background: #000;
+    }
+
+    .stage.blank > * {
+      visibility: hidden;
+    }
+
+    .muted {
+      opacity: 0.7;
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 0 0 16px;
+      }
+    }
+
+    .lesson-info {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .lesson-subject {
+      font-weight: 600;
+    }
+
+    .lesson-date {
+      font-size: 0.85em;
+      opacity: 0.8;
+    }
+
+    .stage .lesson-info {
+      position: absolute;
+      top: 2vw;
+      left: 3vw;
+      max-width: 70%;
+      font-size: clamp(16px, 2vw, 30px);
+    }
+
+    .stage {
+      position: relative;
+      padding-top: max(100px, 8vw);
+    }
+
+    .preview .lesson-info {
+      margin-right: 70px;
+    }
+
+    .preview {
+      position: relative;
+    }
+
+    .preview .wall {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .preview .lesson-info {
+      min-height: 40px;
+    }
+
+    /* Both views use the same proportional projection layout. */
+    body:has(#stage) #app {
+      height: 100vh;
+      height: 100dvh;
+      container-type: size;
+    }
+
+    .stage {
+      height: 100%;
+      width: 100%;
+      padding: 2.5cqh 4cqw;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows:
+        auto auto minmax(min-content, 1fr) auto minmax(min-content, 1.3fr)
+        auto;
+      gap: 1.6cqh;
+      align-items: center;
+      justify-content: stretch;
+      overflow: auto;
+      text-align: center;
+    }
+
+    .stage .lesson-info {
+      position: static;
+      max-width: none;
+      margin: 0;
+      min-height: 0;
+      font-size: 4.8cqmin;
+      align-self: start;
+      overflow-wrap: anywhere;
+    }
+
+    .stage .lesson-date {
+      font-size: 0.8em;
+    }
+
+    .stage .wall {
+      position: static;
+      align-self: start;
+      font-size: 5cqmin;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage .meta,
+    .stage .clock,
+    .stage .bar,
+    .stage .task,
+    .stage .materials {
+      grid-column: 1/-1;
+    }
+
+    .stage .meta {
+      font-size: 6cqmin;
+      overflow-wrap: anywhere;
+    }
+
+    .stage .clock {
+      font-size: min(25cqh, 24cqw);
+      line-height: 1.05;
+    }
+
+    .stage .bar {
+      margin: 0;
+      height: 0.8cqh;
+      width: 100%;
+    }
+
+    .stage .task {
+      font-size: 7cqmin;
+      line-height: 1.22;
+      align-self: center;
+    }
+
+    .stage .materials {
+      font-size: 4.8cqmin;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .stage .materials:empty {
+      display: none;
+    }
+
+    /* Teacher workspace: persistent toolbar and a dedicated projection monitor. */
+    body:has(.teacher-toolbar) {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body:has(.teacher-toolbar) #app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .teacher-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      position: relative;
+      background: var(--panel);
+      padding: 10px 18px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .teacher-toolbar strong {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-end {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      justify-self: end;
+    }
+
+    .teacher-toolbar button {
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    .teacher-toolbar button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--panel);
+      border-color: var(--accent);
+    }
+
+    .teacher-main {
+      width: 100%;
+      max-width: none;
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      grid-template-columns: minmax(200px, 240px) minmax(245px, 310px) minmax(
+          0,
+          1fr
+        );
+    }
+
+    .teacher-main aside,
+    .phase-editor {
+      padding: 18px;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      min-height: 0;
+    }
+
+    .phase-editor textarea {
+      min-height: 130px;
+    }
+
+    .monitor {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .monitor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .monitor-heading h2 {
+      margin: 0;
+    }
+
+    .monitor .preview {
+      margin: 0;
+      padding: 0;
+      min-height: 0;
+      aspect-ratio: 16/9;
+      width: 100%;
+      container-type: size;
+      background: var(--bg);
+      overflow: hidden;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .monitor-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .monitor-controls button {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .teacher-footer {
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    @media (max-width: 900px) {
+      .teacher-main {
+        grid-template-columns: 190px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        overflow: auto;
+      }
+
+      .teacher-main aside {
+        grid-row: 1/3;
+      }
+
+      .monitor {
+        grid-column: 2;
+        grid-row: 1;
+        overflow: visible;
+      }
+
+      .phase-editor {
+        grid-column: 2;
+        grid-row: 2;
+        overflow: visible;
+        border-right: 0;
+      }
+
+      .teacher-toolbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .toolbar-group {
+        grid-column: 1/-1;
+        grid-row: 2;
+      }
+
+      .toolbar-end {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .teacher-main aside {
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .teacher-main {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .monitor {
+        order: -2;
+        flex-shrink: 0;
+      }
+
+      .teacher-main aside,
+      .phase-editor {
+        overflow: visible;
+        border-right: 0;
+      }
+
+      .teacher-toolbar {
+        padding: 8px;
+      }
+
+      .teacher-toolbar strong {
+        font-size: 18px;
+      }
+
+      .teacher-toolbar button {
+        font-size: 15px;
+      }
+
+      .monitor {
+        padding: 12px;
+      }
+    }
+
+    /* Blink only the expired countdown, four times. */
+    .clock.expired {
+      animation: countdown-blink 1s ease-in-out 4;
+    }
+
+    @keyframes countdown-blink {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.12;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clock.expired {
+        animation: none;
+        color: var(--accent);
+      }
+    }
+
+    .freeze-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid #b77916;
+      border-radius: 4px;
+      color: #865300;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .freeze-indicator[hidden] {
+      display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .freeze-indicator {
+        color: #ffd080;
+      }
+    }
+
+    .monitor.is-frozen .preview {
+      outline: 2px solid #b77916;
+      outline-offset: -2px;
+    }
+
+    /* Keep activity controls in view; let the preview shrink before the controls. */
+    .teacher-main {
+      grid-template-columns:
+        clamp(180px, 17vw, 240px) minmax(240px, 1fr)
+        minmax(0, min(65%, calc((100dvh - 220px) * 16 / 9 + 40px)));
+    }
+
+    .teacher-main > * {
+      min-width: 0;
+    }
+
+    .monitor {
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+
+    .monitor .preview-slot {
+      min-height: 0;
+      min-width: 0;
+      align-self: stretch;
+      justify-self: stretch;
+      container-type: size;
+      display: grid;
+      place-items: center;
+    }
+
+    .monitor-heading {
+      flex-wrap: wrap;
+    }
+
+    .monitor .preview {
+      width: 100%;
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      height: auto;
+      max-width: 100%;
+      aspect-ratio: 16/9;
+      justify-self: center;
+      align-self: center;
+    }
+
+    .monitor-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .monitor-controls button {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 1500px) {
+      .monitor-controls {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .teacher-main {
+        grid-template-columns: 190px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+      }
+
+      .monitor {
+        display: flex;
+        overflow: visible;
+        align-items: stretch;
+      }
+
+      .monitor .preview-slot {
+        container-type: normal;
+        display: block;
+      }
+
+      .monitor .preview {
+        width: 100%;
+        max-height: none;
+      }
+
+      .monitor-controls {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .monitor-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .teacher-main {
+        display: flex;
+      }
+
+      .teacher-toolbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .teacher-toolbar button {
+        white-space: normal;
+      }
+
+      .toolbar-end {
+        min-width: 0;
+      }
+    }
+  </style>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      
+      const makePhase = () => ({
+        title: "Neue Phase",
+        task: "",
+        social: "Einzelarbeit",
+        materials: "",
+        minutes: 10,
+        mode: "down",
+      });
+
+      let phases = [
+        {
+          title: "Einstieg",
+          task: "Was wisst ihr bereits über das Thema?",
+          social: "Plenum",
+          materials: "",
+          minutes: 5,
+          mode: "down",
+        },
+        {
+          title: "Arbeitsphase",
+          task: "Bearbeitet die Aufgaben und vergleicht eure Ergebnisse.",
+          social: "Partnerarbeit",
+          materials: "Heft, Stift",
+          minutes: 15,
+          mode: "down",
+        },
+        {
+          title: "Sicherung",
+          task: "Wir besprechen die Ergebnisse.",
+          social: "Plenum",
+          materials: "",
+          minutes: 10,
+          mode: "down",
+        },
+      ];
+
+      let subject = "", lessonDate = "";
+
+      const encode = (o) =>
+        btoa(
+          String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))),
+        );
+
+      const decode = (s) =>
+        JSON.parse(
+          new TextDecoder().decode(
+            Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+          ),
+        );
+
+      try {
+        if (location.hash.startsWith("#v1=")) {
+          const saved = decode(location.hash.slice(4));
+          const p = Array.isArray(saved) ? saved : saved.phases;
+
+          if (!Array.isArray(saved)) {
+            subject = typeof saved.subject === "string" ? saved.subject : "";
+            lessonDate =
+              typeof saved.lessonDate === "string" ? saved.lessonDate : "";
+          }
+
+          if (
+            Array.isArray(p) &&
+            p.length &&
+            p.every(
+              (x) =>
+                typeof x.title === "string" &&
+                typeof x.task === "string" &&
+                Number.isFinite(x.minutes),
+            )
+          )
+            phases = p;
+        }
+
+      } catch (e) {
+        console.warn("Ungültige Vorlage", e);
+      }
+
+      const isStage = new URLSearchParams(location.search).has("beamer");
+      let index = 0,
+        elapsed = 0,
+        started = null,
+        blank = false,
+        frozen = false,
+        signal = false,
+        finished = false,
+        finishedAt = 0,
+        popup = null,
+        audio = null,
+        lastFrame = null;
+      const session =
+        new URLSearchParams(location.search).get("session") ||
+        Math.random().toString(36).slice(2);
+
+      let channel = null;
+      try {
+        if (typeof BroadcastChannel !== "undefined")
+          channel = new BroadcastChannel("cockpit-" + session);
+      } catch (e) {
+        console.warn(e);
+      }
+
+      const time = () =>
+        elapsed + (started === null ? 0 : (Date.now() - started) / 1000);
+
+      const fmt = (s) => {
+        s = Math.max(0, Math.floor(s));
+        return (
+          String(Math.floor(s / 60)).padStart(2, "0") +
+          ":" +
+          String(s % 60).padStart(2, "0")
+        );
+      };
+
+      function frame() {
+        const p = phases[index],
+          t = time(),
+          total = Math.max(0, p.minutes * 60);
+
+        return {
+          p,
+          blank,
+          subject,
+          finishedAt: p.mode === "down" && finished ? finishedAt : 0,
+          date: lessonDate || new Date().toLocaleDateString("sv-SE"),
+          clock:
+            p.mode === "wall"
+              ? new Date().toLocaleTimeString("de-DE", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : fmt(p.mode === "up" ? t : Math.ceil(total - t)),
+          progress:
+            p.mode === "down" && total
+              ? Math.max(0, Math.min(1, 1 - t / total))
+              : null,
+        };
+      }
+
+      function display(root, f) {
+        if (!f) return;
+
+        root.classList.toggle("blank", f.blank);
+        root.querySelector(".lesson-subject").textContent = f.subject || "";
+
+        root.querySelector(".lesson-date").textContent = f.date
+          ? new Date(f.date + "T12:00:00").toLocaleDateString("de-DE", {
+              weekday: "long",
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            })
+          : "";
+
+        root.querySelector(".meta").textContent = [f.p.title, f.p.social]
+          .filter(Boolean)
+          .join(" · ");
+
+        const clock = root.querySelector(".clock");
+        clock.textContent = f.clock;
+        const expiry = f.finishedAt || 0;
+
+        if (clock.dataset.expiry !== String(expiry)) {
+          clock.dataset.expiry = String(expiry);
+          clock.classList.remove("expired");
+
+          if (expiry && Date.now() - expiry < 4000) {
+            void clock.offsetWidth;
+            clock.classList.add("expired");
+          }
+        }
+
+        root.querySelector(".task").textContent = f.p.task;
+        root.querySelector(".materials").textContent = f.p.materials
+          ? "Material: " + f.p.materials
+          : "";
+
+        root.querySelector(".bar").hidden = false;
+        root.querySelector(".bar i").style.width =
+          (f.progress || 0) * 100 + "%";
+
+        const wall = root.querySelector(".wall");
+
+        if (wall)
+          wall.textContent = new Date().toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+      }
+
+      const screen =
+        '<div class="lesson-info"><div class="lesson-subject"></div><div class="lesson-date"></div></div><div class="wall"></div><div class="meta"></div><div class="clock"></div><div class="bar"><i></i></div><div class="task"></div><p class="materials"></p>';
+      if (isStage) {
+        $("app").innerHTML =
+          '<div class="stage" id="stage">' + screen + "</div>";
+        if (channel) {
+          channel.onmessage = (e) => {
+            if (e.data?.p) {
+              lastFrame = e.data;
+              display($("stage"), lastFrame);
+            }
+          };
+          channel.postMessage({ ready: true });
+        }
+
+        window.addEventListener("message", (e) => {
+          if (
+            (e.origin === location.origin || location.protocol === "file:") &&
+            e.source === window.opener &&
+            e.data?.p
+          ) {
+            lastFrame = e.data;
+            display($("stage"), lastFrame);
+          }
+        });
+
+        display($("stage"), frame());
+
+        window.opener?.postMessage(
+          { ready: true },
+          location.protocol === "file:" ? "*" : location.origin,
+        );
+
+        document.addEventListener("dblclick", () =>
+          document.documentElement.requestFullscreen?.().catch(() => {}),
+        );
+      } else {
+        $("app").innerHTML =
+          `<header class="teacher-toolbar"><strong>Unterrichtscockpit</strong>
+            <div class="toolbar-group">
+                <button id="open">Beamer öffnen ↗</button>
+                <button id="freeze" aria-pressed="false">Freeze</button>
+                <button id="blank" aria-pressed="false">Blank</button>
+                <button id="sound" aria-pressed="false">Signal: aus</button>
+            </div>
+            <div class="toolbar-end">
+                <button id="share">Vorlagenlink kopieren</button>
+            </div>
+            </header>
+            <main class="teacher-main">
+                <aside>
+                    <h2>Unterricht</h2>
+                    <label for="subject">Fach</label>
+                    <input id="subject" placeholder="z. B. Mathematik">
+                    <label for="lessonDate">Datum (leer = heute)</label>
+                    <input id="lessonDate" type="date">
+                    <h2 style="margin-top:24px">Unterrichtsverlauf</h2>
+                    <div id="phases"></div><div class="buttons">
+                        <button id="add">+ Phase</button><button id="up" title="Nach oben">↑</button>
+                        <button id="down" title="Nach unten">↓</button>
+                        <button id="remove">Löschen</button>
+                    </div>
+                    <p class="muted" id="total"></p>
+                </aside>
+                <section class="phase-editor">
+                    <h2>Aktuelle Phase</h2>
+                    <label for="title">Bezeichnung</label>
+                    <input id="title"><label for="task">Arbeitsauftrag</label>
+                    <textarea id="task"></textarea>
+                    <label for="social">Sozialform</label>
+                    <input id="social" list="forms">
+                    <datalist id="forms"><option>Einzelarbeit</option>
+                        <option>Partnerarbeit</option>
+                        <option>Gruppenarbeit</option>
+                        <option>Plenum</option>
+                    </datalist>
+                    <label for="materials">Materialien</label>
+                    <input id="materials">
+                    <label for="mode">Zeitanzeige</label>
+                    <select id="mode">
+                        <option value="down">Countdown</option>
+                        <option value="up">Stoppuhr</option>
+                        <option value="wall">Uhrzeit</option>
+                    </select>
+                    <label for="minutes">Dauer in Minuten</label>
+                    <input id="minutes" type="number" min="0" max="999" step="0.5">
+                </section>
+                <section class="monitor">
+                    <div class="monitor-heading">
+                        <h2>Beamer-Vorschau</h2>
+                        <span id="freezeIndicator" class="freeze-indicator" role="status" hidden>❄ Beamer eingefroren</span>
+                        </div><div class="preview-slot"><div class="preview">
+                            <div class="stage" id="preview">${screen}</div>
+                            </div></div><div class="monitor-controls">
+                                <button id="start">Start</button>
+                                <button id="reset">Zurücksetzen</button>
+                                <button id="prev">← Vorherige</button>
+                                <button id="next">Nächste →</button>
+                                </div></section></main>
+                            <footer class="teacher-footer">
+                                <a href="https://go.julia.sh/mit" target="_blank" rel="noopener">
+                                    MIT License, Copyright © 2026 Julia Prickartz
+                            </footer>`;
+        
+        $("subject").value = subject;
+        $("lessonDate").value = lessonDate;
+        $("subject").oninput = () => {
+          subject = $("subject").value;
+          tick();
+        };
+
+        $("lessonDate").oninput = () => {
+          lessonDate = $("lessonDate").value;
+          tick();
+        };
+
+        function renderList() {
+          const root = $("phases");
+          root.replaceChildren();
+          phases.forEach((p, i) => {
+            const b = document.createElement("button");
+            b.className = "phase" + (i === index ? " active" : "");
+            b.textContent = i + 1 + ". " + p.title + " · " + p.minutes + " min";
+            b.onclick = () => select(i);
+            root.append(b);
+          });
+
+          $("total").textContent =
+            "Gesamtdauer: " +
+            phases.reduce((s, p) => s + p.minutes, 0) +
+            " min";
+          $("prev").disabled = index === 0;
+          $("next").disabled = index === phases.length - 1;
+          $("up").disabled = index === 0;
+          $("down").disabled = index === phases.length - 1;
+          $("remove").disabled = phases.length === 1;
+        }
+
+        function reset() {
+          elapsed = 0;
+          started = null;
+          finished = false;
+          finishedAt = 0;
+          $("start").textContent = "Start";
+        }
+
+        function select(i) {
+          if (i < 0 || i >= phases.length) return;
+          index = i;
+          reset();
+          for (const k of [
+            "title",
+            "task",
+            "social",
+            "materials",
+            "minutes",
+            "mode",
+          ])
+            $(k).value = phases[i][k];
+          renderList();
+          tick();
+        }
+
+        for (const k of [
+          "title",
+          "task",
+          "social",
+          "materials",
+          "minutes",
+          "mode",
+        ])
+
+          $(k).oninput = () => {
+            phases[index][k] =
+              k === "minutes"
+                ? Math.max(0, Math.min(999, Number($(k).value) || 0))
+                : $(k).value;
+            if (k === "mode" || k === "minutes") reset();
+            renderList();
+            tick();
+          };
+
+        $("add").onclick = () => {
+          phases.push(makePhase());
+          select(phases.length - 1);
+        };
+
+        $("remove").onclick = () => {
+          if (phases.length > 1 && confirm("Phase löschen?")) {
+            phases.splice(index, 1);
+            select(Math.min(index, phases.length - 1));
+          }
+        };
+
+        function move(d) {
+          const j = index + d;
+          if (j < 0 || j >= phases.length) return;
+          [phases[index], phases[j]] = [phases[j], phases[index]];
+          index = j;
+          renderList();
+        }
+
+        $("up").onclick = () => move(-1);
+        $("down").onclick = () => move(1);
+        $("prev").onclick = () => select(index - 1);
+        $("next").onclick = () => select(index + 1);
+
+        $("reset").onclick = () => {
+          reset();
+          tick();
+        };
+
+        $("start").onclick = () => {
+          if (started !== null) {
+            elapsed = time();
+            started = null;
+            $("start").textContent = "Weiter";
+          } else {
+            if (finished) reset();
+            started = Date.now();
+            $("start").textContent = "Pause";
+          }
+          tick();
+        };
+
+        $("freeze").onclick = () => {
+          frozen = !frozen;
+          $("freezeIndicator").hidden = !frozen;
+          $("preview")
+            .closest(".monitor")
+            .classList.toggle("is-frozen", frozen);
+          $("freeze").setAttribute("aria-pressed", String(frozen));
+          $("freeze").textContent = frozen ? "Freeze lösen" : "Freeze";
+          tick();
+        };
+
+        $("blank").onclick = () => {
+          blank = !blank;
+          $("blank").setAttribute("aria-pressed", String(blank));
+          $("blank").textContent = blank ? "Bild anzeigen" : "Blank";
+          tick();
+        };
+
+        $("sound").onclick = async () => {
+          signal = !signal;
+          if (signal) {
+            try {
+              audio =
+                audio ||
+                new (window.AudioContext || window.webkitAudioContext)();
+              await audio.resume();
+            } catch {
+              signal = false;
+            }
+          }
+          $("sound").setAttribute("aria-pressed", String(signal));
+          $("sound").textContent = "Signal: " + (signal ? "an" : "aus");
+        };
+
+        function beep() {
+          if (!signal || !audio) return;
+          const o = audio.createOscillator(),
+            g = audio.createGain();
+          o.frequency.value = 660;
+          g.gain.value = 0.12;
+          o.connect(g);
+          g.connect(audio.destination);
+          o.start();
+          o.stop(audio.currentTime + 0.5);
+        }
+
+        function tick() {
+          const p = phases[index];
+          if (
+            started !== null &&
+            p.mode === "down" &&
+            time() >= p.minutes * 60
+          ) {
+            elapsed = p.minutes * 60;
+            started = null;
+            finished = true;
+            finishedAt = Date.now();
+            $("start").textContent = "Neu starten";
+            beep();
+          }
+          const f = frame();
+          if (!frozen || !lastFrame) lastFrame = JSON.parse(JSON.stringify(f));
+          const out = { ...lastFrame, blank };
+          display($("preview"), out);
+          try {
+            channel?.postMessage(out);
+          } catch {}
+          if (popup && !popup.closed)
+            try {
+              popup.postMessage(
+                out,
+                location.protocol === "file:" ? "*" : location.origin,
+              );
+            } catch {}
+        }
+
+        $("open").onclick = () => {
+          const u = new URL(location.href);
+          u.hash =
+            "v1=" + encode({ phases: [phases[index]], subject, lessonDate });
+          u.searchParams.set("beamer", "1");
+          u.searchParams.set("session", session);
+          popup = window.open(
+            u.href,
+            "cockpit-" + session,
+            "popup,width=1120,height=630",
+          );
+          if (!popup) alert("Popup wurde blockiert.");
+          tick();
+        };
+
+        $("share").onclick = async () => {
+          try {
+            const u = new URL(location.href);
+            u.hash = "v1=" + encode({ phases, subject, lessonDate });
+            await navigator.clipboard.writeText(u.href);
+          } catch {
+            try {
+              const u = new URL(location.href);
+              u.hash = "v1=" + encode({ phases, subject, lessonDate });
+              prompt("Vorlagenlink kopieren:", u.href);
+            } catch {
+              alert("Vorlage zu groß.");
+            }
+          }
+        };
+
+        if (channel)
+          channel.onmessage = (e) => {
+            if (e.data?.ready) tick();
+          };
+
+        window.addEventListener("message", (e) => {
+          if (popup && e.source === popup && e.data?.ready) tick();
+        });
+
+        select(0);
+        setInterval(tick, 250);
+      }
+    </script>
+  </body>
+</html>
