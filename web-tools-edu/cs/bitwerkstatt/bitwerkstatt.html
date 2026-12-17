@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bitwerkstatt - Binär und Hexadezimal</title>
+    <link rel="stylesheet" href="bitwerkstatt.css">
+</head>
+
+<body>
+    <header>
+        <nav aria-label="Unterrichtsansichten">
+            <button id="logo">Bitwerkstatt</button>
+            <button>|</button>
+            <button type="button" aria-controls="discover" aria-pressed="true">Bits &amp; Stellenwerte</button>
+            <button type="button" aria-controls="convert" aria-pressed="false">Umrechnen</button>
+            <button type="button" aria-controls="calculate" aria-pressed="false">Schriftlich rechnen</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="discover" aria-label="Bits und Stellenwerte">
+            <div class="board" id="board" role="group" aria-label="Acht Bits mit ihren Stellenwerten"></div>
+            <fieldset class="visibility">
+                <legend>Schreibweisen anzeigen</legend>
+                <label><input id="show-bin" type="checkbox" checked> Binär</label>
+                <label><input id="show-dec" type="checkbox" checked> Dezimal</label>
+                <label><input id="show-hex" type="checkbox" checked> Hexadezimal</label>
+            </fieldset>
+            <div id="board-results" class="result" aria-live="polite">
+                <div id="binary-result">Binär<output id="board-bin"></output></div>
+                <div id="decimal-result">Dezimal<output id="board-dec"></output></div>
+                <div id="hex-result">Hexadezimal<output id="board-hex"></output></div>
+            </div>
+            <div class="reference">
+                <h2>Hex-Ziffern und Bitmuster</h2>
+                <div id="digit-table" class="digits number"></div>
+            </div>
+        </section>
+
+        <section id="convert" aria-labelledby="convert-title" hidden>
+            <h2 id="convert-title">Umrechnen</h2>
+            <form id="convert-form" autocomplete="off">
+                <div class="fields">
+                    <label>Von <select id="source"></select></label>
+                    <label class="grow">Zahl <input id="value" value="101010" maxlength="160" spellcheck="false" autocomplete="off"></label>
+                    <label>Nach <select id="target"></select></label>
+                </div>
+            </form>
+            <p id="convert-error" class="feedback" role="status"></p>
+            <div id="convert-steps"></div>
+        </section>
+
+        <section id="calculate" aria-labelledby="calculate-title" hidden>
+            <h2 id="calculate-title">Schriftlich rechnen</h2>
+            <form id="arithmetic-form" autocomplete="off">
+                <div class="fields">
+                    <label>Stellenwertsystem <select id="arithmetic-base"></select></label>
+                    <label class="grow">Erste Zahl <input id="left" value="1011" maxlength="160" autocomplete="off" spellcheck="false"></label>
+                    <label>Rechenart <select id="operation">
+                            <option value="+">Addieren (+)</option>
+                            <option value="-">Subtrahieren (−)</option>
+                        </select></label>
+                    <label class="grow">Zweite Zahl <input id="right" value="111" maxlength="160" autocomplete="off" spellcheck="false"></label>
+                </div>
+            </form>
+            <p id="arithmetic-error" class="feedback" role="status"></p>
+            <div id="arithmetic-controls"></div>
+            <div class="scroller" id="arithmetic-board"></div>
+        </section>
+    </main>
+    <footer><a href="https://go.julia.sh/mit" target="_blank">
+                MIT License, Copyright © 2026 Julia Prickartz
+    </a></footer>
+    <script src="bitwerkstatt.js"></script>
+</body>
+</html>
