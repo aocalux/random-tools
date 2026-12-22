@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>JS-Labor</title
+  ><link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%23b32279%27/%3E%3Cpath d=%27M13 21l12 11-12 11M32 44h19%27 fill=%27none%27 stroke=%27white%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"
+  /><link rel="stylesheet" href="css/style.css" />
+  <main>
+    <header>
+      <h1>JS-Labor</h1>
+      <button id="help">Hilfe</button>
+      <button id="open">Öffnen</button>
+      <button id="save">Projekt speichern</button
+      ><input type="file" id="file" accept=".jslab,.js,text/plain" hidden />
+      <div class="run-controls">
+        <button
+          class="icon-button"
+          id="run"
+          title="Ausführen (Strg/⌘ + Enter)"
+          aria-label="Ausführen"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 3l15 9-15 9z" />
+          </svg>
+        </button>
+        <button
+          class="icon-button"
+          id="stop"
+          title="Abbrechen"
+          aria-label="Abbrechen"
+          disabled
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="panel explorer">
+        <div class="bar">
+          <b>EXPLORER</b>
+          <button id="add" title="Neue Datei">＋</button>
+        </div>
+        <div id="projectname" class="bar">Projekt</div>
+        <div id="tree"></div>
+      </aside>
+      <section class="panel">
+        <div id="tabs"></div>
+        <div class="bar">
+          <b id="filename">main.js</b><span id="position">1:1</span>
+        </div>
+        <div id="empty" hidden>Keine Datei geöffnet</div>
+        <div class="editor">
+          <div class="lines" id="lines" aria-hidden="true"></div>
+          <div class="codearea">
+            <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+            <textarea
+              id="code"
+              aria-label="JavaScript-Code"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              wrap="off"
+            ></textarea>
+            <div id="suggest" hidden></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel terminal">
+        <div class="bar">
+          <b>TERMINAL</b>
+          <button id="clear" style="padding: 3px 8px">Leeren</button>
+        </div>
+        <div id="output" role="log" aria-live="polite"></div>
+        <form id="repl">
+          <span>›</span
+          ><input
+            id="command"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="JavaScript eingeben …"
+          />
+          <button>Enter</button>
+        </form>
+      </section>
+    </div>
+    <footer>
+        Developed with AI assistance, reviewed and corrected by a human. 
+        <a href="https://go.julia.sh/mit" target="_blank" rel="noopener">
+            MIT License, Copyright © 2026 Julia Prickartz
+        </a>
+    </footer>
+  </main>
+  <dialog id="info">
+    <h2>JS-Labor</h2>
+    <p>
+      Schreibe JavaScript und starte es mit Strg/⌘ + Enter. Tab rückt ein oder
+      übernimmt einen Vorschlag. Strg + Leertaste öffnet die Vorschläge. Esc
+      schließt sie.
+    </p>
+    <p>
+      Verwende console.log(), console.warn() und console.error() für Ausgaben.
+      Programme laufen in einem isolierten Worker ohne DOM. Netzwerkzugriffe
+      sind eingeschränkt. Nach fünf Sekunden wird die Ausführung beendet. Sehr
+      hoher Speicherverbrauch kann trotzdem den Browser belasten.
+    </p>
+    <p>
+      Die Konsole führt jede Eingabe isoliert aus; Variablen bleiben zwischen
+      Eingaben nicht erhalten. Ausführen startet die aktive Datei;
+      projektübergreifende Imports werden nicht unterstützt. Projekte werden als
+      lokale .jslab-Dateien gespeichert. Geschlossene Tabs behalten ihren Code.
+      Es wird nichts automatisch auf einem Server gespeichert.
+    </p>
+    <button id="close">Schließen</button>
+  </dialog>
+  <dialog id="preludeDialog">
+    <h2>Projekt-Prelude</h2>
+    <p>
+      Dieser JavaScript-Code wird vor jeder Datei und jeder Terminaleingabe in
+      derselben Sandbox ausgeführt. Er wird im Projekt gespeichert, aber nicht
+      im Explorer angezeigt.
+    </p>
+    <textarea
+      id="preludeCode"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      aria-label="Projekt-Prelude"
+    ></textarea>
+    <div class="preludeActions">
+      <button id="preludeLink">Prelude-Link kopieren</button>
+      <button id="preludeCancel">Abbrechen</button>
+      <button id="preludeSave" class="primary">Übernehmen</button>
+    </div>
+  </dialog>
+  <script src="js/editor.js"></script>
+  <script src="js/project.js"></script>
+  <script src="js/prelude.js"></script>
+  <script src="js/runtime.js"></script>
+  <script src="js/init.js"></script>
+</html>
