@@ -157,3 +157,8 @@ header h1{color:var(--accent)}
 #preludeCode{position:static;width:100%;height:300px;resize:vertical;color:var(--ink);-webkit-text-fill-color:var(--ink);background:var(--bg);border:1px solid var(--border);outline:auto;white-space:pre;display:block;margin:12px 0}
 .preludeActions{display:flex;justify-content:flex-end;gap:8px}
 
+
+/* Program input dialog */
+#inputDialog{width:min(450px,94vw)}
+#inputMessage{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+#inputValue{display:block;width:100%;margin:12px 0;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:4px}

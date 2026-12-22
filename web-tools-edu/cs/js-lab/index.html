@@ -107,7 +107,9 @@
     <p>
       Verwende console.log(), console.warn() und console.error() für Ausgaben.
       Programme laufen in einem isolierten Worker ohne DOM. Netzwerkzugriffe
-      sind eingeschränkt. Nach fünf Sekunden wird die Ausführung beendet. Sehr
+      sind eingeschränkt. Verwende await input("Frage") für Benutzereingaben.
+      Nach fünf Sekunden Rechenzeit wird die Ausführung beendet; beim Warten
+      auf eine Eingabe pausiert das Zeitlimit. Sehr
       hoher Speicherverbrauch kann trotzdem den Browser belasten.
     </p>
     <p>
@@ -138,6 +140,18 @@
       <button id="preludeCancel">Abbrechen</button>
       <button id="preludeSave" class="primary">Übernehmen</button>
     </div>
+  </dialog>
+  <dialog id="inputDialog" aria-labelledby="inputTitle">
+    <h2 id="inputTitle">Eingabe</h2>
+    <p id="inputMessage"></p>
+    <form id="inputForm">
+      <input id="inputValue" type="text" autocomplete="off" spellcheck="false"
+        aria-label="Programmeingabe" />
+      <div class="preludeActions">
+        <button type="button" id="inputCancel">Abbrechen</button>
+        <button type="submit" class="primary">OK</button>
+      </div>
+    </form>
   </dialog>
   <script src="js/editor.js"></script>
   <script src="js/project.js"></script>

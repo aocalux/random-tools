@@ -101,6 +101,7 @@ function complete(force = false) {
         "Set",
         "Map",
         "RegExp",
+        "input",
         "parseInt",
         "parseFloat",
         "setTimeout",
