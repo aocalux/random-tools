@@ -10,7 +10,7 @@ const inputQueue = [];
 let activeInput = null;
 
 function log(kind, msg) {
-  if (count++ >= 300) return;
+  if (count++ >= 100000) return;
   const d = document.createElement("div");
   d.className =
     "entry " + (kind === "error" ? "error" : kind === "warn" ? "warn" : "");
