@@ -2,7 +2,7 @@ let frame = null,
   timer = null,
   token = "",
   count = 0,
-  remaining = 5000,
+  remaining = 86400000,
   timerStarted = 0;
 
 const inputDialog = $("inputDialog");
@@ -196,7 +196,7 @@ function run(source = code.value, keep = false) {
   if (frame) finish();
   if (!keep) output.replaceChildren();
   count = 0;
-  remaining = 5000;
+  remaining = 86400000;
   token = globalThis.crypto?.randomUUID?.() || String(Math.random());
   frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
