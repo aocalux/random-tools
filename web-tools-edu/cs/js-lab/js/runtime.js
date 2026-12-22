@@ -93,7 +93,7 @@ function workerMain() {
   let n = 0;
   for (const k of ["log", "info", "warn", "error", "table"])
     console[k] = (...a) => {
-      if (n++ < 300) send({ kind: k, text: a.map(format).join(" ").slice(0, 8000) });
+      if (n++ < 100000) send({ kind: k, text: a.map(format).join(" ").slice(0, 8000) });
     };
   console.clear = () => send({ kind: "clear" });
 
