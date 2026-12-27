@@ -1,0 +1,134 @@
+.progress {
+    height: 5px;
+    border-radius: 4px;
+    background: var(--raised);
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress>div {
+    height: 100%;
+    background: var(--pink);
+    transition: width .15s;
+}
+
+.hash-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 10px 0 15px;
+}
+
+.hash-options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hash-options input {
+    accent-color: var(--pink);
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--muted);
+    min-width: 0;
+}
+
+.form-grid input {
+    width: 100%;
+}
+
+.diff-list {
+    max-height: 300px;
+    overflow: auto;
+}
+
+.patch-list {
+    margin: 12px 0;
+    max-height: 240px;
+    overflow: auto;
+}
+
+.patch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.string-row {
+    grid-template-columns: 100px 1fr auto;
+}
+
+.string-row .string-action {
+    border: 1px solid var(--border);
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+
+.hex-table .patched {
+    background: #294536;
+    color: #a6e8bc;
+}
+
+.muted-wrap {
+    overflow-wrap: anywhere;
+}
+
+.bar-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wide-input {
+    flex: 1;
+    min-width: 130px;
+}
+
+.string-preview {
+    max-height: 80px;
+    overflow: auto;
+}
+
+.status.good {
+    color: var(--green);
+}
+
+@media(max-width:750px) {
+    .tool-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .string-row {
+        grid-template-columns: 80px 1fr;
+    }
+    .string-row .string-action {
+        grid-column: 2;
+        justify-self: start;
+    }
+}

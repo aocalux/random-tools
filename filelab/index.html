@@ -1,0 +1,487 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>File Lab</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/features.css">
+        <link rel="stylesheet" href="css/hex-editor.css">
+        <link rel="icon" href="data:image/png;base64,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" type="image/png">
+    </head>
+    <body>
+        <header class="top">
+            <div class="wrap">
+                <div class="brand">
+                    <span class="logo">FL</span>File Lab
+                </div>
+                <div class="actions">
+                    <span class="local"><span class="dot"></span> Lokal im Browser</span>
+                    <select id="languageSelect" aria-label="Sprache"><option value="auto">Automatisch</option><option value="de">Deutsch</option><option value="en">English</option></select>
+                    <button id="export" class="ghost" disabled>Bericht exportieren</button>
+                    <button id="newFile" class="ghost">Neu</button>
+                    <button class="primary" id="open">Datei öffnen</button>
+                </div>
+            </div>
+        </header>
+        <main class="wrap">
+            <input type="file" id="fileInput" hidden>
+            <section class="drop" id="drop">
+                <div class="row">
+                    <span class="file-icon" aria-hidden="true">01</span>
+                    <div class="file-info">
+                        <div id="fileName" class="file-name">
+                            Keine Datei geöffnet
+                        </div>
+                        <div id="fileSub" class="muted">
+                            Datei hierher ziehen oder auswählen
+                        </div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button id="clear" class="ghost" hidden>Schließen</button>
+                    <button id="browse">Durchsuchen</button>
+                </div>
+            </section>
+            <section id="empty" class="empty">
+                <div>
+                    <div class="file-icon" aria-hidden="true">
+                        0x
+                    </div>
+                    <h1>Dateien genauer ansehen.</h1>
+                    <p>Metadaten, Dateisignaturen, Hashes und binäre Inhalte untersuchen.</p>
+                    <button id="demo">Beispieldatei öffnen</button>
+                </div>
+            </section>
+            <section id="workspace" hidden>
+                <nav class="tabs" aria-label="Ansichten">
+                    <button class="active" data-tab="overview">Übersicht</button>
+                    <button data-tab="hex">Hex Editor</button>
+                    <button data-tab="hashes">Hashes</button>
+                    <button data-tab="strings">Strings</button>
+                    <button data-tab="text">Text &amp; Vorschau</button>
+                    <button data-tab="compare">Vergleichen</button>
+                    <button data-tab="tools">Datei-Tools</button>
+                </nav>
+                <section data-view="overview">
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <small>Dateigröße</small><strong id="sizeStat">–</strong>
+                        </div>
+                        <div class="stat">
+                            <small>Erkanntes Format</small><strong id="typeStat">–</strong>
+                        </div>
+                        <div class="stat">
+                            <small>Entropie · Datei</small><strong id="entropyStat">–</strong>
+                        </div>
+                    </div>
+                    <div class="status" id="overviewProgress" style="margin:0 0 16px" role="status">
+                        Analyse läuft …
+                    </div>
+                    <div class="grid">
+                        <div class="panel">
+                            <h2>Datei-Metadaten</h2>
+                            <dl class="meta" id="metadata">
+                            </dl>
+                        </div>
+                        <div class="panel">
+                            <h2>Formaterkennung</h2>
+                            <dl class="meta" id="signature">
+                            </dl>
+                            <div class="status" id="signatureStatus">
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2>Byte-Verteilung</h2><small id="sampleLabel" class="muted"></small>
+                            </div>
+                            <div id="hist" class="hist" aria-label="Häufigkeit der 256 Byte-Werte">
+                            </div>
+                            <div class="hist-labels">
+                                <span>00</span><span>40</span><span>80</span><span>C0</span><span>FF</span>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Shannon-Entropie</h2>
+                            <div class="row">
+                                <strong class="mono" id="entropyValue">–</strong><small class="muted">Bit pro Byte · maximal 8</small>
+                            </div>
+                            <div class="meter">
+                                <div id="entropyBar">
+                                </div>
+                            </div>
+                            <div id="entropyDescription" class="muted">
+                            </div>
+                            <dl class="meta" style="margin-top:16px" id="byteMeta">
+                            </dl>
+                        </div>
+                    </div>
+                </section>
+                <section data-view="hex" hidden>
+                    <div id="hexDetachedPlaceholder" class="panel hex-detached-placeholder" hidden>
+                        <div>
+                            <h2>Hex Editor ist in einem separaten Fenster geöffnet.</h2>
+                            <p class="muted">Du kannst weiter mit File Lab arbeiten. Das Editor-Fenster verwendet dieselbe Datei und denselben Bearbeitungsstand.</p>
+                            <div class="actions">
+                                <button id="focusHexPopup" class="primary">Editor-Fenster anzeigen</button>
+                                <button id="returnHexPopup">Ins Hauptfenster zurückholen</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="hexEditorPanel" class="panel">
+                        <div class="editor-head">
+                            <h2>Hex Editor <span id="editorDirty" class="muted" style="font-weight:400;font-size:12px"></span></h2>
+                            <div class="actions">
+                                <button id="popoutHex" title="Hex Editor in einem eigenen Fenster öffnen">In Fenster öffnen ↗</button>
+                                <button id="analyseEdited">Änderungen analysieren</button>
+                                <button id="savePatched" class="primary">Speichern unter …</button>
+                            </div>
+                        </div>
+                        <div class="editor-toolbar">
+                            <button id="undoByte" title="Rückgängig (Ctrl/⌘ Z)">↶ Rückgängig</button>
+                            <button id="redoByte" title="Wiederholen (Ctrl/⌘ Shift Z)">↷ Wiederholen</button>
+                            <span class="separator"></span>
+                            <button id="modeOverwrite" class="mode-button" aria-pressed="true">Overwrite</button>
+                            <button id="modeInsert" class="mode-button" aria-pressed="false">Insert</button>
+                            <span class="separator"></span>
+                            <button id="selectAllBytes">Alles</button>
+                            <button id="selectRange">Bereich …</button>
+                            <button id="cutBytes">Ausschneiden</button>
+                            <button id="copyHex">Hex kopieren</button>
+                            <button id="copyAscii">Text kopieren</button>
+                            <button id="pasteBytes">Einfügen …</button>
+                            <button id="deleteBytes">Löschen</button>
+                            <button id="fillBytes">Füllen …</button>
+                            <button id="saveSelection">Auswahl exportieren</button>
+                        </div>
+                        <div class="editor-toolbar search">
+                            <select id="searchType" aria-label="Suchmodus">
+                                <option value="hex">Hex</option>
+                                <option value="text">Text (UTF-8)</option>
+                            </select>
+                            <input id="searchValue" class="wide-input" placeholder="z. B. 89 50 4E 47" aria-label="Suchbegriff">
+                            <button id="find">Suchen</button>
+                            <button id="findNext">Nächster Treffer</button>
+                            <button id="findPrevious">Vorheriger Treffer</button>
+                            <button id="replaceMatches">Ersetzen …</button>
+                            <button id="cancelSearch" hidden>Stoppen</button>
+                        </div>
+                        <div id="searchStatus" role="status" class="muted" style="min-height:20px">
+                        </div>
+                        <div class="editor-toolbar">
+                            <button id="first" title="Erste Seite">«</button>
+                            <button id="prev" title="Vorherige Seite">‹</button>
+                            <button id="next" title="Nächste Seite">›</button>
+                            <button id="last" title="Letzte Seite">»</button>
+                            <input id="offset" placeholder="0x0000 oder 128" aria-label="Byte-Offset">
+                            <button id="go">Springen</button>
+                            <label for="rowWidth">Bytes/Zeile</label>
+                            <select id="rowWidth">
+                                <option>8</option>
+                                <option selected>16</option>
+                                <option>32</option>
+                            </select>
+                            <label for="pageSize">Bytes/Seite</label>
+                            <select id="pageSize" aria-label="Bytes pro Seite">
+                                <option value="256">256 B</option>
+                                <option value="512" selected>512 B</option>
+                                <option value="1024">1 KiB</option>
+                                <option value="4096">4 KiB</option>
+                                <option value="16384">16 KiB</option>
+                            </select>
+                            <span class="spacer"></span><small class="muted" id="hexRange"></small>
+                        </div>
+                        <div class="editor-frame">
+                            <div>
+                                <div class="editor-viewport" id="hexViewport" tabindex="0" role="region" aria-label="Hex Editor – mit Tastatur bearbeiten">
+                                    <table class="editor-grid" id="hexTable">
+                                    </table>
+                                </div>
+                                <div class="editor-status">
+                                    <span id="editorCursor">Offset –</span><span id="editorSelection">Keine Auswahl</span><span id="editorSize">–</span><span id="editorMode">OVR</span>
+                                </div>
+                            </div>
+                            <aside class="editor-aside">
+                                <h3>Data Inspector</h3>
+                                <dl class="meta" id="inspector">
+                                </dl>
+                                <select id="inspectorEndian" aria-label="Byte-Reihenfolge">
+                                    <option value="little">Little Endian</option>
+                                    <option value="big">Big Endian</option>
+                                </select>
+                                <div id="byteDetails" class="muted" style="font-size:12px">
+                                </div>
+                                <div class="status" id="patchStatus">
+                                    Originaldatei unverändert.
+                                </div>
+                            </aside>
+                        </div>
+                        <p class="editor-help">Hex- oder ASCII-Zelle anklicken und tippen. <kbd>⇧</kbd> + Pfeile markiert Bytes, <kbd>Entf</kbd> löscht, <kbd>Einfg</kbd> wechselt den Modus, <kbd>Ctrl/⌘</kbd> + <kbd>Z</kbd> macht Änderungen rückgängig. Hex-Eingabe: zwei Ziffern pro Byte.</p>
+                    </div>
+                </section>
+                <section data-view="hashes" hidden>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>Prüfsummen &amp; Hashes</h2>
+                            <div class="actions">
+                                <button id="cancelHash" hidden>Stoppen</button>
+                                <button id="calcHashes">Berechnen</button>
+                            </div>
+                        </div>
+                        <div class="toolbar">
+                            <label for="hashSource" class="field-label">Datenquelle</label>
+                            <select id="hashSource">
+                                <option value="editor">Aktueller Dateiinhalt (Hex Editor)</option>
+                                <option value="original">Originaldatei</option>
+                            </select>
+                            <span id="hashSourceInfo" class="muted-wrap muted"></span>
+                        </div>
+                        <div id="hashOptions" class="hash-options">
+                        </div>
+                        <div class="actions">
+                            <button id="allHashes">Alle auswählen</button>
+                            <button id="noHashes">Keine auswählen</button>
+                            <button id="copyAllHashes">Alle Werte kopieren</button>
+                            <button id="hashSelfTest">Selbsttest</button>
+                        </div>
+                        <div class="progress">
+                            <div id="hashProgress" style="width:0%">
+                            </div>
+                        </div>
+                        <div id="hashList">
+                        </div>
+                        <div id="hashStatus" class="status" role="status">
+                            Die Hashes werden beim Öffnen einer Datei berechnet.
+                        </div>
+                        <div id="hashTestStatus" class="status" hidden>
+                        </div>
+                    </div>
+                    <div class="panel" style="margin-top:16px">
+                        <h2>Hash vergleichen</h2>
+                        <div class="toolbar search">
+                            <input id="expected" placeholder="Erwarteten Hash eingeben" aria-label="Erwarteter Hash">
+                            <button id="verify">Vergleichen</button>
+                        </div>
+                        <div id="verifyResult" class="muted" role="status">
+                        </div>
+                    </div>
+                </section>
+                <section data-view="strings" hidden>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>Lesbare Zeichenfolgen</h2><small class="muted">Mit Byte-Offset · seitenweise</small>
+                        </div>
+                        <div class="toolbar">
+                            <label class="field-label" for="minString">Min. Länge</label>
+                            <input id="minString" type="number" min="1" value="4">
+                            <select id="stringMode" aria-label="Strings-Kodierung">
+                                <option value="ascii">ASCII / UTF-8 ASCII-Bereich</option>
+                                <option value="le">UTF-16 LE (ASCII-Zeichen)</option>
+                                <option value="be">UTF-16 BE (ASCII-Zeichen)</option>
+                            </select>
+                            <button id="extract">Extrahieren</button>
+                            <button id="stringPrev">‹</button>
+                            <button id="stringNext">›</button>
+                            <button id="copyStrings">Seite kopieren</button>
+                            <button id="exportStrings">Alle exportieren</button>
+                            <button id="stopStringExport" hidden>Export stoppen</button>
+                            <button id="cancelStrings" hidden>Stoppen</button>
+                        </div>
+                        <p id="stringsStatus" class="muted"></p>
+                        <div id="stringsList" class="strings-list">
+                        </div>
+                    </div>
+                </section>
+                <section data-view="text" hidden>
+                    <div class="grid">
+                        <div class="panel" id="imagePanel" hidden>
+                            <h2>Bildvorschau</h2><img id="imagePreview" class="image-preview" alt="Vorschau der geöffneten Bilddatei">
+                            <p id="imageInfo" class="muted"></p>
+                        </div>
+                        <div class="panel full">
+                            <div class="panel-head">
+                                <h2>Textvorschau</h2>
+                                <div class="actions">
+                                    <select id="encoding" aria-label="Zeichenkodierung">
+                                        <option value="utf-8">UTF-8</option>
+                                        <option value="windows-1252">Windows-1252</option>
+                                        <option value="utf-16le">UTF-16 LE</option>
+                                        <option value="utf-16be">UTF-16 BE</option>
+                                        <option value="utf-32le">UTF-32 LE</option>
+                                        <option value="utf-32be">UTF-32 BE</option>
+                                    </select>
+                                    <button id="copyText">Kopieren</button>
+                                </div>
+                            </div>
+                            <div class="toolbar">
+                                <button id="textFirst">«</button>
+                                <button id="textPrev">‹</button>
+                                <button id="textNext">›</button>
+                                <button id="textLast">»</button>
+                                <input id="textOffset" placeholder="Byte-Offset" aria-label="Textoffset">
+                                <button id="textGo">Springen</button>
+                                <span class="spacer"></span>
+                                <button id="exportText">Als UTF-8 exportieren</button>
+                            </div>
+                            <p id="textStatus" class="muted"></p>
+                            <pre id="textPreview" class="text-preview"></pre>
+                        </div>
+                    </div>
+                </section>
+                <section data-view="compare" hidden>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>Binärer Dateivergleich</h2>
+                            <button id="chooseCompare">Vergleichsdatei öffnen</button>
+                            <input id="compareInput" type="file" hidden>
+                        </div>
+                        <dl class="meta" id="compareMeta">
+                        </dl>
+                        <div class="toolbar">
+                            <button id="runCompare" disabled>Vergleichen</button>
+                            <button id="cancelCompare" hidden>Stoppen</button>
+                            <button id="jumpDiff" disabled>Zur ersten Abweichung</button>
+                            <button id="nextDiff" disabled>Nächste Abweichung</button>
+                            <button id="diffHex" disabled>Im Hex Viewer öffnen</button>
+                        </div>
+                        <div class="progress">
+                            <div id="compareProgress">
+                            </div>
+                        </div>
+                        <div id="compareStatus" class="status">
+                            Zweite Datei auswählen, um beide byteweise zu vergleichen.
+                        </div>
+                        <dl id="compareDetails" class="meta">
+                        </dl>
+                    </div>
+                </section>
+                <section data-view="tools" hidden>
+                    <div class="tool-grid">
+                        <div class="panel">
+                            <h2>Byte-Bereich extrahieren (Original)</h2>
+                            <div class="form-grid">
+                                <label>Start (dezimal oder 0x)
+                                <input id="rangeStart" value="0">
+                                </label><label>Ende (exklusiv)
+                                <input id="rangeEnd">
+                                </label>
+                            </div>
+                            <button id="extractRange">Bereich herunterladen</button>
+                            <button id="useRange">Hex-Seite übernehmen</button>
+                            <p class="muted" id="rangeInfo"></p>
+                        </div>
+                        <div class="panel">
+                            <h2>Datei konvertieren</h2>
+                            <div class="form-grid">
+                                <label>Ausgabe
+                                <select id="conversion">
+                                    <option value="base64">Base64</option>
+                                    <option value="hex">Hex (ohne Leerzeichen)</option>
+                                    <option value="base64decode">Base64 → Binär</option>
+                                    <option value="hexdecode">Hex → Binär</option>
+                                    <option value="gzip">GZIP komprimieren</option>
+                                    <option value="gunzip">GZIP dekomprimieren</option>
+                                </select>
+                                </label><label style="justify-content:end"><span class="checks">
+                                <input id="convertRange" type="checkbox">
+                                Nur gewählter Byte-Bereich</span></label>
+                            </div>
+                            <div class="actions">
+                                <button id="convert">Konvertieren &amp; speichern</button>
+                                <button id="cancelConvert" hidden>Stoppen</button>
+                            </div>
+                            <div class="status" id="convertStatus">
+                                Ausgabe als lokale Datei.
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Binärdatei patchen</h2>
+                            <p class="muted">Bearbeitet denselben Datenstand wie der Hex Editor.</p>
+                            <div class="form-grid">
+                                <label>Start-Offset
+                                <input id="patchOffset" placeholder="0x00">
+                                </label><label>Neue Hex-Bytes
+                                <input id="patchData" placeholder="DE AD BE EF">
+                                </label>
+                            </div>
+                            <div class="actions">
+                                <button id="addPatch">Patch hinzufügen</button>
+                                <button id="clearPatches">Alle zurücksetzen</button>
+                                <button id="downloadPatch">Datei speichern</button>
+                            </div>
+                            <div id="patchList" class="patch-list">
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Byte-Interpretation</h2>
+                            <div class="form-grid">
+                                <label>Hex-Bytes (1–8)
+                                <input id="interpretHex" value="00 00 00 2A">
+                                </label><label>Byte-Reihenfolge
+                                <select id="endian">
+                                    <option value="big">Big Endian</option>
+                                    <option value="little">Little Endian</option>
+                                </select>
+                                </label>
+                            </div>
+                            <dl id="interpretResult" class="meta">
+                            </dl>
+                            <button id="interpretSelection">Ausgewähltes Byte übernehmen</button>
+                        </div>
+                    </div>
+                </section>
+            </section>
+            <footer class="footer">
+                <span>File Lab; Developed with AI assistance, reviewed and corrected by a human; Copyright &copy; 2026-2027 Julia Prickartz</span>
+            </footer>
+        </main>
+        <div id="toast" class="toast" role="status" hidden>
+        </div>
+        <div id="editorDialog" class="editor-dialog" hidden>
+            <article role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+                <h2 id="dialogTitle"></h2>
+                <div id="dialogFields">
+                </div>
+                <div class="error" id="dialogError">
+                </div>
+                <div class="actions">
+                    <button id="dialogCancel">Abbrechen</button>
+                    <button id="dialogConfirm" class="primary">OK</button>
+                </div>
+            </article>
+        </div>
+
+        <script>
+            // default lang always english
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const lang = urlParams.get("lang");
+
+            if (!lang || !(lang === "de" || lang === "en")) {
+                window.location.href = "?lang=en";
+                console.log(lang);  
+            }
+        </script>
+
+        <script src="js/vendor/hash.js"></script>
+        <script src="js/core/i18n.js"></script>
+        <script src="js/core/state.js"></script>
+        <script src="js/core/io.js"></script>
+        <script src="js/core/dom.js"></script>
+        <script src="js/hashes/engine.js"></script>
+        <script src="js/hashes/scan.js"></script>
+        <script src="js/hashes/panel.js"></script>
+        <script src="js/hex/document.js"></script>
+        <script src="js/formats/catalog.js"></script>
+        <script src="js/formats/detect.js"></script>
+        <script src="js/formats/containers.js"></script>
+        <script src="js/hex/search.js"></script>
+        <script src="js/hex/panel.js"></script>
+        <script src="js/hex/popup.js"></script>
+        <script src="js/strings.js"></script>
+        <script src="js/preview.js"></script>
+        <script src="js/compare.js"></script>
+        <script src="js/tools.js"></script>
+        <script src="js/app.js"></script>
+    </body>
+</html>
